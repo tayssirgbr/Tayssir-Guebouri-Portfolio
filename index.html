@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <meta name="description" content="Tayssir Guebouri — Hydraulics Engineering student, builder, and 3D simulation developer. Explore projects in hydrology, Three.js, AI, and urban drainage.">
+  <title>Tayssir Guebouri — Portfolio & CV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-glow glow-one"></div><div class="page-glow glow-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Tayssir Guebouri home"><span class="brand-mark">TG</span><span>TAYSSIR<span class="brand-dot">.</span></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav" id="navMenu">
+      <a href="#about" data-en="About" data-ar="نبذة">About</a>
+      <a href="#projects" data-en="Projects" data-ar="المشاريع">Projects</a>
+      <a href="#skills" data-en="Skills" data-ar="المهارات">Skills</a>
+      <a href="#certifications" data-en="Certifications" data-ar="الشهادات">Certifications</a>
+      <a href="#education" data-en="Education" data-ar="الدراسة">Education</a>
+      <button class="nav-cv-trigger" id="navCvBtn" type="button" data-en="📄 Full CV" data-ar="📄 السيرة الذاتية">📄 Full CV</button>
+      <button class="language-switch" id="languageSwitch" aria-label="Switch language">عربي <span>↗</span></button>
+      <a class="nav-contact" href="https://www.linkedin.com/in/tayssir-guebouri-988b0b320/" target="_blank" rel="noopener noreferrer" data-en="Let's connect ↗" data-ar="تواصل معي ↗">Let's connect ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="status-dot"></span>
+          <span data-en="HYDRAULICS · TECHNOLOGY · 3D SIMULATION" data-ar="الهيدروليك · التكنولوجيا · المحاكاة ثلاثية الأبعاد">HYDRAULICS · TECHNOLOGY · 3D SIMULATION</span>
+          <span class="hero-location" data-en="📍 Biskra, Algeria" data-ar="📍 بسكرة، الجزائر">📍 Biskra, Algeria</span>
+        </div>
+        <h1><span data-en="Hi, I'm" data-ar="مرحبًا، أنا">Hi, I'm</span><br><span class="name-gradient">Tayssir Guebouri</span><span class="hero-period">.</span></h1>
+        <p class="hero-role" data-en="Hydraulics Engineering Student & 3D Simulation Developer." data-ar="طالب هندسة هيدروليكية ومطوّر محاكاة ثلاثية الأبعاد.">Hydraulics Engineering Student & 3D Simulation Developer.</p>
+        <p class="hero-description" data-en="Third-year Hydraulics Engineering student with hands-on experience applying hydrology and urban drainage principles to original 3D engineering simulations. I bridge analytical coursework with practical software development to model and visualize real-world water infrastructure." data-ar="طالب سنة ثالثة ليسانس هندسة هيدروليكية، أجمع بين المقررات الهندسية التحليلية وتطوير البرمجيات الحديثة لبناء وتصوّر أنظمة البنية التحتية المائية الحقيقية ونمذجتها بمحاكاة 3D تفاعلية.">Third-year Hydraulics Engineering student with hands-on experience applying hydrology and urban drainage principles to original 3D engineering simulations. I bridge analytical coursework with practical software development to model and visualize real-world water infrastructure.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#projects" data-en="Explore my work <span>↓</span>" data-ar="اكتشف مشاريعي <span>↓</span>">Explore my work <span>↓</span></a>
+          <button class="button button-secondary" id="heroCvBtn" type="button" data-en="View Full CV 📄" data-ar="استعراض السيرة الذاتية 📄">View Full CV 📄</button>
+          <a class="button button-secondary" href="https://www.linkedin.com/in/tayssir-guebouri-988b0b320/" target="_blank" rel="noopener noreferrer" data-en="LinkedIn ↗" data-ar="LinkedIn ↗">LinkedIn ↗</a>
+        </div>
+        <div class="hero-contacts" aria-label="Direct contact links">
+          <a href="mailto:tayssirgbr@gmail.com" class="hero-contact-chip" title="Email: tayssirgbr@gmail.com">
+            <span class="chip-icon">✉</span>
+            <span class="chip-text">tayssirgbr@gmail.com</span>
+          </a>
+          <a href="tel:0793661767" class="hero-contact-chip" title="Call: 0793661767">
+            <span class="chip-icon">✆</span>
+            <span class="chip-text" dir="ltr">0793 66 17 67</span>
+          </a>
+          <a href="https://www.instagram.com/titou__42/" target="_blank" rel="noopener noreferrer" class="hero-contact-chip" title="Instagram: @titou__42">
+            <span class="chip-icon">◎</span>
+            <span class="chip-text" dir="ltr">@titou__42</span>
+          </a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>L3</strong><span data-en="Hydraulics Engineering" data-ar="هندسة هيدروليكية">Hydraulics Engineering</span></div><i></i>
+          <div><strong>2027</strong><span data-en="Graduation Track" data-ar="سنة التخرج المتوقعة">Graduation Track</span></div><i></i>
+          <div><strong>05+</strong><span data-en="Certifications & Honors" data-ar="شهادات واعتمادات">Certifications & Honors</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Tayssir Guebouri — Hydraulics Engineering Student">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="hero-portrait-frame">
+          <div class="hero-portrait-inner">
+            <img src="assets/tayssir-portrait.jpg" alt="Tayssir Guebouri" class="hero-portrait-img">
+            <div class="hero-portrait-overlay"></div>
+            <div class="hero-portrait-badge">
+              <span class="status-dot"></span>
+              <span data-en="HYDRAULICS & TECH BUILDER" data-ar="طالب هيدروليك وصانع أفكار">HYDRAULICS & TECH BUILDER</span>
+            </div>
+          </div>
+        </div>
+        <div class="float-card card-top"><span class="mini-icon">⌘</span><div><b>Build</b><small>Ideas into reality</small></div></div>
+        <div class="float-card card-bottom"><span class="mini-icon blue-icon">◈</span><div><b>Explore</b><small>Engineering × Tech</small></div></div>
+        <span class="art-coordinate coordinate-one">34°50'N</span><span class="art-coordinate coordinate-two">BISKRA / DZ</span>
+      </div>
+      <a class="scroll-cue" href="#about"><span></span><span data-en="SCROLL TO EXPLORE" data-ar="انزل لاكتشاف المزيد">SCROLL TO EXPLORE</span></a>
+    </section>
+
+    <section class="section-wrap about-section" id="about">
+      <div class="section-heading"><span class="section-index">01 /</span><div><p class="section-kicker" data-en="A LITTLE ABOUT ME" data-ar="نبذة عني">A LITTLE ABOUT ME</p><h2 data-en="Curiosity is where it starts." data-ar="كل شيء يبدأ بالفضول.">Curiosity is where it starts.</h2></div></div>
+      <div class="about-grid">
+        <div class="about-lead">
+          <span class="quote-mark">“</span>
+          <p data-en="Don't let your specialty limit your curiosity." data-ar="لا تدع تخصصك يضع حدودًا لفضولك.">Don't let your specialty limit your curiosity.</p>
+        </div>
+        <div class="about-text">
+          <p data-en="I'm Tayssir, a third-year Hydraulics Engineering student at Mohamed Khider University of Biskra, Algeria. I combine rigorous analytical engineering coursework with modern web development to model and visualize real-world water systems." data-ar="أنا تيسير قبوري، طالب سنة ثالثة ليسانس في الهندسة الهيدروليكية بجامعة محمد خيضر بسكرة، الجزائر. أجمع بين الدراسة الهندسية التحليلية وتطوير الويب الحديث لنمذجة وتجسيد أنظمة المياه الحقيقية بصريًا.">I'm Tayssir, a third-year Hydraulics Engineering student at Mohamed Khider University of Biskra, Algeria. I combine rigorous analytical engineering coursework with modern web development to model and visualize real-world water systems.</p>
+          <p data-en="From authoring comprehensive technical reference guides for four-layer permeable pavement systems to building interactive Three.js 3D hydrological simulations, I love transforming complex engineering concepts into accessible, functional experiences. I also hold a 1st Dan Black Belt in Vietnamese Traditional Martial Arts (Vocotruyen), instilling daily discipline, resilience, and attention to detail. Currently, I am actively developing my English proficiency toward IELTS/TOEFL certification to support international academic and engineering opportunities." data-ar="من إعداد أدلة تقنية تفصيلية لأنظمة الأرصفة النفاذة ذات الطبقات الأربع إلى برمجة محاكاة هيدرولوجية ثلاثية الأبعاد تفاعلية باستخدام Three.js، أحب تحويل المفاهيم الهندسية المعقدة إلى تجارب عملية وملموسة. أحمل أيضًا الحزام الأسود الدرجة الأولى في الفنون القتالية الفيتنامية التقليدية (فوتشوان)، وهو ما يمنحني الانضباط والصبر ودقة التنفيذ. وأعمل حاليًا على تطوير كفاءتي في اللغة الإنجليزية للتحضير لاختبار IELTS/TOEFL لفتح آفاق أكاديمية وهندسية دولية.">From authoring comprehensive technical reference guides for four-layer permeable pavement systems to building interactive Three.js 3D hydrological simulations, I love transforming complex engineering concepts into accessible, functional experiences. I also hold a 1st Dan Black Belt in Vietnamese Traditional Martial Arts (Vocotruyen), instilling daily discipline, resilience, and attention to detail. Currently, I am actively developing my English proficiency toward IELTS/TOEFL certification to support international academic and engineering opportunities.</p>
+          <div class="about-tags">
+            <span>Hydraulics Engineering</span>
+            <span>Rational Method (Q=C·i·A)</span>
+            <span>Three.js Simulation</span>
+            <span>Prompt Engineering</span>
+            <span>1st Dan Black Belt</span>
+            <span>IELTS/TOEFL Candidate</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="projects-section" id="projects"><div class="section-wrap">
+      <div class="section-heading"><span class="section-index">02 /</span><div><p class="section-kicker" data-en="SELECTED WORK & SIMULATIONS" data-ar="أعمال مختارة ومحاكاة هندسية">SELECTED WORK & SIMULATIONS</p><h2 data-en="Engineering projects with a purpose." data-ar="مشاريع هندسية ذات أثر واقعي.">Engineering projects with a purpose.</h2></div><span class="heading-note" data-en="Interactive tools & scientific models" data-ar="أدوات تفاعلية ونماذج علمية">Interactive tools & scientific models</span></div>
+      
+      <article class="project-card sponge-project">
+        <div class="sponge-gallery">
+          <figure>
+            <img src="assets/sponge-city-sustainable.png" alt="3D simulation of a sponge city with green infrastructure">
+            <figcaption><span>01</span><span data-en="SPONGE CITY MODE (C=0.2)" data-ar="نموذج المدينة الإسفنجية (C=0.2)">SPONGE CITY MODE (C=0.2)</span></figcaption>
+          </figure>
+          <figure>
+            <img src="assets/sponge-city-ordinary.png" alt="3D simulation of a conventional city under rainfall">
+            <figcaption><span>02</span><span data-en="CONVENTIONAL MODE (C=0.9)" data-ar="نموذج المدينة العادية (C=0.9)">CONVENTIONAL MODE (C=0.9)</span></figcaption>
+          </figure>
+        </div>
+        <div class="sponge-copy">
+          <div class="project-number">FEATURED ENGINEERING PROJECT <span>01</span></div>
+          <h3>Sponge City <span>/ محاكاة المدينة الإسفنجية ثلاثية الأبعاد</span></h3>
+          <p data-en="A web-based 3D simulation comparing conventional urban drainage with sponge city infrastructure, applying the Rational Method (Q = C·i·A). Demonstrates a massive ~78% runoff reduction when transitioning from impervious concrete (C=0.9) to sustainable permeable systems (C=0.2). Built with Three.js, custom GLB loaders via FileReader API, and high-performance particle rain pooling." data-ar="محاكاة ثلاثية الأبعاد على الويب تقارن بين شبكات تصريف مياه الأمطار التقليدية والبنية التحتية للمدن الإسفنجية، بتطبيق المعادلة العقلانية (Q = C·i·A). توضح المحاكاة خفضًا هائلاً بنسبة ~78% في الجريان السطحي عند التحول من الخرسانة الصماء (C=0.9) إلى الأنظمة النفاذة المستدامة (C=0.2). مبنية بمكتبة Three.js ومحمل GLB مخصص ومحاكاة أمطار محسنة الأداء.">A web-based 3D simulation comparing conventional urban drainage with sponge city infrastructure, applying the Rational Method (Q = C·i·A). Demonstrates a massive ~78% runoff reduction when transitioning from impervious concrete (C=0.9) to sustainable permeable systems (C=0.2). Built with Three.js, custom GLB loaders via FileReader API, and high-performance particle rain pooling.</p>
+          
+          <div class="project-specs">
+            <div class="spec-box"><span class="spec-label" data-en="Hydrological Method" data-ar="المعادلة الهيدرولوجية">Hydrological Method</span><span class="spec-val">Q = C · i · A</span></div>
+            <div class="spec-box"><span class="spec-label" data-en="Runoff Coefficients" data-ar="معاملات الجريان">Runoff Coefficients</span><span class="spec-val">C=0.90 <span>vs</span> C=0.20</span></div>
+            <div class="spec-box"><span class="spec-label" data-en="3D Technology" data-ar="التقنية ثلاثية الأبعاد">3D Technology</span><span class="spec-val">Three.js <span>+ Object Pooling</span></span></div>
+            <div class="spec-box"><span class="spec-label" data-en="Technical Documentation" data-ar="التوثيق الهندسي">Technical Documentation</span><span class="spec-val">14-Page <span>Permeable Guide</span></span></div>
+          </div>
+
+          <div class="project-pills">
+            <span>Hydrology</span>
+            <span>Rational Method</span>
+            <span>Three.js (WebGL)</span>
+            <span>FileReader API</span>
+            <span>Permeable Pavement</span>
+            <span>Academic Project</span>
+          </div>
+          <div class="project-status">
+            <span class="status-dot"></span>
+            <span data-en="Reviewed & Approved by Course Instructor" data-ar="تمت المراجعة والاعتماد من أستاذ المادة">Reviewed & Approved by Course Instructor</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="project-card featured-project" style="margin-top:20px;">
+        <div class="project-visual game-visual">
+          <div class="visual-topline"><span>PROJECT / 002</span><span>EDTECH · HYDRAULIC DECISIONS</span></div>
+          <div class="game-symbol">
+            <div class="symbol-ring ring-1"></div>
+            <div class="symbol-ring ring-2"></div>
+            <div class="symbol-drop">H<span>₂</span>O</div>
+            <div class="symbol-cross">+</div>
+          </div>
+          <div class="visual-bottomline"><span>LEARN BY SIMULATION</span><span>02 — 02</span></div>
+        </div>
+        <div class="project-content">
+          <div class="project-number">FEATURED APPLICATION <span>02</span></div>
+          <h3>Hydraulic Emergency Engineer</h3>
+          <p data-en="An interactive educational web application that challenges players with practical hydraulic engineering decisions during emergency infrastructure scenarios and water distribution stress tests." data-ar="تطبيق ويب تعليمي تفاعلي يضع المستخدم أمام قرارات واقعية في الهندسة الهيدروليكية أثناء حالات الطوارئ في البنية التحتية واختبارات إجهاد شبكات التوزيع.">An interactive educational web application that challenges players with practical hydraulic engineering decisions during emergency infrastructure scenarios and water distribution stress tests.</p>
+          <div class="project-pills"><span>Hydraulics</span><span>Educational Game</span><span>Interactive Web App</span><span>Decision Scenarios</span></div>
+          <a class="project-link" href="https://tayssirgbr.github.io/Emergency-Engineer/" target="_blank" rel="noopener noreferrer">
+            <span data-en="Open live application" data-ar="افتح التطبيق مباشرة">Open live application</span>
+            <span class="link-arrow">↗</span>
+          </a>
+        </div>
+      </article>
+
+      <div class="future-project">
+        <div class="future-icon">＋</div>
+        <div>
+          <b data-en="More engineering projects under development" data-ar="مشاريع هندسية وتطبيقية أخرى قيد التطوير">More engineering projects under development</b>
+          <p data-en="Applying computational tools to solve real-world water management and environmental infrastructure challenges." data-ar="توظيف البرمجيات والأدوات الحسابية لحل تحديات إدارة الموارد المائية والبنية التحتية البيئية.">Applying computational tools to solve real-world water management and environmental infrastructure challenges.</p>
+        </div>
+        <span class="future-index">03 / ACTIVE</span>
+      </div>
+    </div></section>
+
+    <section class="section-wrap skills-section" id="skills">
+      <div class="section-heading"><span class="section-index">03 /</span><div><p class="section-kicker" data-en="TECHNICAL EXPERTISE" data-ar="المهارات التقنية والهندسية">TECHNICAL EXPERTISE</p><h2 data-en="Engineering foundation meets tech tools." data-ar="أسس هندسية صلبة مدعومة بأدوات تقنية.">Engineering foundation meets tech tools.</h2></div></div>
+      <div class="skills-grid">
+        <article class="skill-card">
+          <span class="skill-icon">⌁</span>
+          <h3 data-en="Hydraulics & Hydrology" data-ar="الهيدروليك والهيدرولوجيا">Hydraulics & Hydrology</h3>
+          <p data-en="Rational Method (Q=C·i·A), runoff coefficient analysis, urban drainage system design, fluid mechanics, hydraulic structures, and topography." data-ar="المعادلة العقلانية (Q=C·i·A)، تحليل معاملات الجريان، تصميم شبكات تصريف مياه الأمطار الحضرية، ميكانيك السوائل، والمنشآت الهيدروليكية.">Rational Method (Q=C·i·A), runoff coefficient analysis, urban drainage system design, fluid mechanics, hydraulic structures, and topography.</p>
+          <span class="skill-count">01</span>
+        </article>
+        <article class="skill-card">
+          <span class="skill-icon">◇</span>
+          <h3 data-en="Simulation & 3D Web" data-ar="المحاكاة وتطوير 3D">Simulation & 3D Web</h3>
+          <p data-en="Three.js (3D environments, lights, cameras), particle systems with object pooling, custom GLB loaders (FileReader API), JavaScript (ES6+), and HTML5/CSS3." data-ar="مكتبة Three.js (البيئات والإضاءات والكاميرات ثلاثية الأبعاد)، أنظمة الجسيمات مع تجميع الكائنات، محمل GLB مخصص، وجافاسكريبت حديثة.">Three.js (3D environments, lights, cameras), particle systems with object pooling, custom GLB loaders (FileReader API), JavaScript (ES6+), and HTML5/CSS3.</p>
+          <span class="skill-count">02</span>
+        </article>
+        <article class="skill-card">
+          <span class="skill-icon">📊</span>
+          <h3 data-en="Data & Office Suite" data-ar="تحليل البيانات والبرمجيات">Data & Office Suite</h3>
+          <p data-en="Microsoft Excel — Advanced (certified: complex formulas, conditional formatting, data modeling, reporting, charts), Microsoft Office 365, statistics & probability." data-ar="مايكروسوفت إكسل المتقدم (معتمد: الصيغ الرياضية المعقدة، التنسيق الشرطي، نمذجة البيانات، لوحات التقارير والرسوم البيانية)، وحزمة Office 365.">Microsoft Excel — Advanced (certified: complex formulas, conditional formatting, data modeling, reporting, charts), Microsoft Office 365, statistics & probability.</p>
+          <span class="skill-count">03</span>
+        </article>
+        <article class="skill-card">
+          <span class="skill-icon">✳</span>
+          <h3 data-en="AI & Emerging Tech" data-ar="الذكاء الاصطناعي والأدوات الحديثة">AI & Emerging Tech</h3>
+          <p data-en="Prompt Engineering (Certified by Dubai Future Foundation / DCAI), AI-assisted research and development, 3D visualization, and technical documentation." data-ar="هندسة الأوامر (معتمد من مؤسسة دبي للمستقبل / مركز دبي للذكاء الاصطناعي)، البحث والتوثيق الهندسي، والتصوّر البصري ثلاثي الأبعاد.">Prompt Engineering (Certified by Dubai Future Foundation / DCAI), AI-assisted research and development, 3D visualization, and technical documentation.</p>
+          <span class="skill-count">04</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="certifications-section" id="certifications">
+      <div class="section-wrap">
+        <div class="section-heading"><span class="section-index">04 /</span><div><p class="section-kicker" data-en="CREDENTIALS & HONORS" data-ar="الشهادات والاعتمادات">CREDENTIALS & HONORS</p><h2 data-en="Certifications & verified achievements." data-ar="شهادات معتمدة وإنجازات موثقة.">Certifications & verified achievements.</h2></div></div>
+        <div class="cert-grid">
+          
+          <article class="cert-card">
+            <div class="cert-top">
+              <span class="cert-icon">🥋</span>
+              <span class="cert-badge" data-en="MARTIAL ARTS" data-ar="فنون قتالية">MARTIAL ARTS</span>
+            </div>
+            <h3 data-en="1st Dan Black Belt — Vietnamese Traditional Martial Arts (Vocotruyen)" data-ar="الحزام الأسود الدرجة الأولى — الفنون القتالية الفيتنامية التقليدية (فوتشوان)">1st Dan Black Belt — Vietnamese Traditional Martial Arts (Vocotruyen)</h3>
+            <div class="cert-issuer" data-en="World Federation of Vietnam Vocotruyen (WFVV)" data-ar="الاتحاد العالمي للفوتشوان الفيتنامي التقليدي (WFVV)">World Federation of Vietnam Vocotruyen (WFVV)</div>
+            <p class="cert-desc" data-en="Recognized black belt credential representing dedicated athletic discipline, technical precision, resilience, focus, and mental endurance." data-ar="شهادة الحزام الأسود الدرجة الأولى المعتمدة دولياً، تجسيداً لسنوات من الانضباط الرياضي الصارم، الدقة التقنية، المرونة، وقوة التحمل الذهنية.">Recognized black belt credential representing dedicated athletic discipline, technical precision, resilience, focus, and mental endurance.</p>
+          </article>
+
+          <article class="cert-card">
+            <div class="cert-top">
+              <span class="cert-icon">🤖</span>
+              <span class="cert-badge" data-en="ARTIFICIAL INTELLIGENCE" data-ar="ذكاء اصطناعي">ARTIFICIAL INTELLIGENCE</span>
+            </div>
+            <h3 data-en="Certificate of Completion — “1 Million Prompters”" data-ar="شهادة إتمام — مبادرة «مليون مبرمج أوامر للذكاء الاصطناعي»">Certificate of Completion — “1 Million Prompters”</h3>
+            <div class="cert-issuer" data-en="Dubai Future Foundation / Dubai Centre for AI (DCAI)" data-ar="مؤسسة دبي للمستقبل / مركز دبي للذكاء الاصطناعي">Dubai Future Foundation / Dubai Centre for AI (DCAI)</div>
+            <p class="cert-desc" data-en="Certified training in prompt engineering, mastering context structuring, problem decomposition, and multi-turn LLM agent workflows." data-ar="تدريب معتمد في هندسة الأوامر وهيكلة السياق للنماذج الذكية، وتفكيك المشكلات المعقدة وتوجيه وكلاء الذكاء الاصطناعي.">Certified training in prompt engineering, mastering context structuring, problem decomposition, and multi-turn LLM agent workflows.</p>
+          </article>
+
+          <article class="cert-card">
+            <div class="cert-top">
+              <span class="cert-icon">📊</span>
+              <span class="cert-badge" data-en="DATA ANALYSIS" data-ar="تحليل البيانات">DATA ANALYSIS</span>
+            </div>
+            <h3 data-en="Advanced Microsoft Excel" data-ar="شهادة مايكروسوفت إكسل المتقدم (Advanced Excel)">Advanced Microsoft Excel</h3>
+            <div class="cert-issuer" data-en="Edraak (إدراك)" data-ar="منصة إدراك للتعليم المستمر">Edraak (إدراك)</div>
+            <p class="cert-desc" data-en="Advanced data management, complex engineering formulas, dynamic conditional formatting, automated reporting dashboards, and analytical visualizations." data-ar="إدارة البيانات المتقدمة، المعادلات الهندسية المعقدة، التنسيق الشرطي الديناميكي، ولوحات التقارير التحليلية والبيانية.">Advanced data management, complex engineering formulas, dynamic conditional formatting, automated reporting dashboards, and analytical visualizations.</p>
+          </article>
+
+          <article class="cert-card">
+            <div class="cert-top">
+              <span class="cert-icon">💼</span>
+              <span class="cert-badge" data-en="PRODUCTIVITY" data-ar="إنتاجية مكتبية">PRODUCTIVITY</span>
+            </div>
+            <h3 data-en="Microsoft Office 365 Professional Suite" data-ar="شهادة حزمة مايكروسوفت أوفيس 365 (Microsoft Office 365)">Microsoft Office 365 Professional Suite</h3>
+            <div class="cert-issuer" data-en="Edraak (إدراك)" data-ar="منصة إدراك للتعليم المستمر">Edraak (إدراك)</div>
+            <p class="cert-desc" data-en="End-to-end proficiency across cloud documentation, collaborative engineering report preparation, and workflow efficiency." data-ar="إتقان متكامل للعمل السحابي، إعداد التقارير الهندسية التعاونية، وتنظيم تدفقات العمل المكتبية بكفاءة عالية.">End-to-end proficiency across cloud documentation, collaborative engineering report preparation, and workflow efficiency.</p>
+          </article>
+
+          <article class="cert-card">
+            <div class="cert-top">
+              <span class="cert-icon">🌐</span>
+              <span class="cert-badge" data-en="LANGUAGE & COMMUNICATION" data-ar="لغات وتواصل">LANGUAGE & COMMUNICATION</span>
+            </div>
+            <h3 data-en="English Conversational Skills Series (Levels 1–3)" data-ar="سلسلة مهارات المحادثة باللغة الإنجليزية (المستويات 1-3)">English Conversational Skills Series (Levels 1–3)</h3>
+            <div class="cert-issuer" data-en="British Council / Edraak" data-ar="المجلس الثقافي البريطاني (British Council) / إدراك">British Council / Edraak</div>
+            <p class="cert-desc" data-en="Comprehensive professional English communication certificate; currently actively preparing for IELTS/TOEFL academic certifications." data-ar="شهادة تدريبية معتمدة في مهارات التواصل الأكاديمي والمهني بالإنجليزية؛ مع مواصلة التحضير المكثف لاجتياز اختباري IELTS/TOEFL.">Comprehensive professional English communication certificate; currently actively preparing for IELTS/TOEFL academic certifications.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="education-section" id="education"><div class="section-wrap education-inner">
+      <div class="section-heading"><span class="section-index">05 /</span><div><p class="section-kicker" data-en="ACADEMIC BACKGROUND" data-ar="المسيرة الأكاديمية">ACADEMIC BACKGROUND</p><h2 data-en="Grounded in hydraulics engineering." data-ar="أساس متين في الهندسة الهيدروليكية.">Grounded in hydraulics engineering.</h2></div></div>
+      
+      <div class="education-card">
+        <div class="edu-mark">MKU<span>✳</span></div>
+        <div class="edu-details">
+          <span class="edu-label" data-en="UNIVERSITY EDUCATION · 3RD YEAR" data-ar="التعليم الجامعي · السنة الثالثة ليسانس">UNIVERSITY EDUCATION · 3RD YEAR</span>
+          <h3 data-en="Mohamed Khider University of Biskra, Algeria" data-ar="جامعة محمد خيضر بسكرة، الجزائر">Mohamed Khider University of Biskra, Algeria</h3>
+          <p data-en="Bachelor's Degree (Licence) in Hydraulics Engineering — Expected Graduation: 2027" data-ar="شهادة الليسانس في الهندسة الهيدروليكية — التخرج المتوقع: 2027">Bachelor's Degree (Licence) in Hydraulics Engineering — Expected Graduation: 2027</p>
+        </div>
+        <div class="edu-year"><span>2027</span><small data-en="EXPECTED" data-ar="متوقع">EXPECTED</small></div>
+      </div>
+
+      <div class="coursework-panel">
+        <div class="coursework-header">
+          <div class="coursework-title"><span>📚</span><strong data-en="RELEVANT ENGINEERING COURSEWORK" data-ar="المقررات الهندسية والتحليلية">RELEVANT ENGINEERING COURSEWORK</strong></div>
+          <span style="font-size:10px; color:#8faac9;" data-en="Theoretical foundation & applied labs" data-ar="الأسس النظرية والتطبيقية">Theoretical foundation & applied labs</span>
+        </div>
+        <div class="coursework-grid">
+          <span class="coursework-tag" data-en="Hydraulics" data-ar="الهيدروليك">Hydraulics</span>
+          <span class="coursework-tag" data-en="Hydrology" data-ar="الهيدرولوجيا">Hydrology</span>
+          <span class="coursework-tag" data-en="Fluid Mechanics" data-ar="ميكانيك السوائل">Fluid Mechanics</span>
+          <span class="coursework-tag" data-en="Hydraulic Structures" data-ar="المنشآت الهيدروليكية">Hydraulic Structures</span>
+          <span class="coursework-tag" data-en="Urban Hydraulics" data-ar="الهيدروليك الحضري">Urban Hydraulics</span>
+          <span class="coursework-tag" data-en="Topography" data-ar="الطبوغرافيا">Topography</span>
+          <span class="coursework-tag" data-en="Statistics & Probability" data-ar="الإحصاء والاحتمالات">Statistics & Probability</span>
+        </div>
+
+        <div class="languages-wrap">
+          <div class="lang-badge">
+            <span style="font-size:15px;">🇩🇿</span>
+            <div><strong data-en="Arabic" data-ar="اللغة العربية">Arabic</strong>: <span data-en="Native" data-ar="اللغة الأم">Native</span></div>
+          </div>
+          <div class="lang-badge">
+            <span style="font-size:15px;">🇬🇧</span>
+            <div><strong data-en="English" data-ar="اللغة الإنجليزية">English</strong>: <span data-en="Intermediate · IELTS/TOEFL Candidate" data-ar="متوسط · مرشح لاختبار IELTS/TOEFL">Intermediate · IELTS/TOEFL Candidate</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div></section>
+
+    <section class="section-wrap contact-section" id="contact"><div class="contact-panel"><div class="contact-orb"></div><div class="contact-content">
+      <p class="section-kicker" data-en="GET IN TOUCH" data-ar="تواصل معي">GET IN TOUCH</p>
+      <h2 data-en="Let's build something meaningful." data-ar="لنصنع مشاريع هندسية وتقنية ذات أثر.">Let's build something meaningful.</h2>
+      <p data-en="I am open to academic collaboration, hydraulic simulation research, internships, and engineering technology discussions." data-ar="يسعدني التواصل والتعاون في أبحاث المحاكاة الهيدروليكية، فرص التدريب الميداني، ومشاريع الهندسة والبرمجة.">I am open to academic collaboration, hydraulic simulation research, internships, and engineering technology discussions.</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+        <a class="button button-primary" href="https://www.linkedin.com/in/tayssir-guebouri-988b0b320/" target="_blank" rel="noopener noreferrer"><span data-en="Find me on LinkedIn" data-ar="تجدني على LinkedIn">Find me on LinkedIn</span><span>↗</span></a>
+        <button class="button button-secondary" id="footerCvBtn" type="button" data-en="View Full CV 📄" data-ar="استعراض السيرة الذاتية 📄">View Full CV 📄</button>
+      </div>
+      <div class="social-links" aria-label="Contact links">
+        <a href="mailto:tayssirgbr@gmail.com" class="social-link"><span class="social-icon">✉</span><span>tayssirgbr@gmail.com</span></a>
+        <a href="tel:0793661767" class="social-link"><span class="social-icon">✆</span><span dir="ltr">0793 66 17 67</span></a>
+        <a href="https://www.instagram.com/titou__42/" target="_blank" rel="noopener noreferrer" class="social-link"><span class="social-icon">◎</span><span>Instagram</span></a>
+        <a href="https://t.me/tayssir_42" target="_blank" rel="noopener noreferrer" class="social-link"><span class="social-icon">➤</span><span>Telegram</span></a>
+      </div>
+    </div><div class="contact-side-note">HYDRAULICS<br>MEETS<br>SIMULATION<span>✳</span></div></div></section>
+  </main>
+
+  <!-- Interactive CV Modal -->
+  <div class="cv-modal" id="cvModal" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+    <div class="cv-modal-backdrop" id="cvBackdrop"></div>
+    <div class="cv-modal-dialog">
+      <div class="cv-modal-header">
+        <h3 id="cvModalTitle"><span style="color:var(--blue);">📄</span> <span data-en="Curriculum Vitae — Tayssir Guebouri" data-ar="السيرة الذاتية — تيسير قبوري">Curriculum Vitae — Tayssir Guebouri</span></h3>
+        <div class="cv-modal-header-actions">
+          <button class="cv-action-btn" id="printCvBtn" type="button" data-en="🖨️ Print / Save PDF" data-ar="🖨️ طباعة / حفظ PDF">🖨️ Print / Save PDF</button>
+          <button class="cv-modal-close" id="closeCvBtn" type="button" aria-label="Close CV">✕</button>
+        </div>
+      </div>
+      <div class="cv-modal-body" id="cvModalBody">
+        <div class="cv-resume-header">
+          <div>
+            <h1 class="cv-resume-name">TAYSSIR GUEBOURI</h1>
+            <div class="cv-resume-title" data-en="Hydraulics Engineering Student · 3D Simulation Developer" data-ar="طالب هندسة هيدروليكية · مطوّر محاكاة ثلاثية الأبعاد">Hydraulics Engineering Student · 3D Simulation Developer</div>
+            <div class="cv-resume-contact">
+              <span>📍 Biskra, Algeria</span>
+              <span>•</span>
+              <a href="tel:0793661767" style="color:inherit;">✆ 0793 66 17 67</a>
+              <span>•</span>
+              <a href="mailto:tayssirgbr@gmail.com" style="color:inherit;">✉ tayssirgbr@gmail.com</a>
+              <span>•</span>
+              <a href="https://www.linkedin.com/in/tayssir-guebouri-988b0b320/" target="_blank" style="color:var(--blue);">LinkedIn Profile ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="cv-resume-section">
+          <div class="cv-resume-heading" data-en="PROFILE SUMMARY" data-ar="الملف المهني">PROFILE SUMMARY</div>
+          <p data-en="Third-year Hydraulics Engineering student with hands-on experience applying core hydrology and urban drainage principles through an original engineering simulation project. Combines analytical coursework with practical software development skills, building tools that model and visualize real-world water infrastructure systems. Actively developing English proficiency toward IELTS/TOEFL certification to support international academic and professional opportunities." data-ar="طالب سنة ثالثة ليسانس في الهندسة الهيدروليكية ذو خبرة عملية في تطبيق مبادئ الهيدرولوجيا وتصريف مياه الأمطار الحضرية عبر مشروع محاكاة هندسية أصيل. يجمع بين المقررات التحليلية ومهارات تطوير البرمجيات العملية لبناء أدوات تنمذج وتجسد شبكات البنية التحتية للمياه. يواصل بنشاط تطوير كفاءته في اللغة الإنجليزية للحصول على شهادة IELTS/TOEFL لدعم الفرص الأكاديمية والمهنية الدولية.">Third-year Hydraulics Engineering student with hands-on experience applying core hydrology and urban drainage principles through an original engineering simulation project. Combines analytical coursework with practical software development skills, building tools that model and visualize real-world water infrastructure systems. Actively developing English proficiency toward IELTS/TOEFL certification to support international academic and professional opportunities.</p>
+        </div>
+
+        <div class="cv-resume-section">
+          <div class="cv-resume-heading" data-en="EDUCATION" data-ar="التعليم والمسار الأكاديمي">EDUCATION</div>
+          <div class="cv-item">
+            <div class="cv-item-title">
+              <span data-en="Bachelor's Degree (Licence) in Hydraulics Engineering — 3rd Year (In Progress)" data-ar="شهادة الليسانس في الهندسة الهيدروليكية — السنة الثالثة (قيد الدراسة)">Bachelor's Degree (Licence) in Hydraulics Engineering — 3rd Year (In Progress)</span>
+              <span style="color:var(--blue);">Expected 2027</span>
+            </div>
+            <div class="cv-item-sub">Mohamed Khider University of Biskra, Algeria</div>
+          </div>
+          <div class="cv-item">
+            <div class="cv-item-title"><span data-en="Relevant Coursework:" data-ar="المقررات ذات الصلة:">Relevant Coursework:</span></div>
+            <p style="margin:4px 0; color:#a2b9d2;">Hydraulics, Hydrology, Fluid Mechanics, Hydraulic Structures, Urban Hydraulics, Topography, Statistics & Probability.</p>
+          </div>
+        </div>
+
+        <div class="cv-resume-section">
+          <div class="cv-resume-heading" data-en="FEATURED ENGINEERING PROJECT" data-ar="المشروع الهندسي الرئيسي">FEATURED ENGINEERING PROJECT</div>
+          <div class="cv-item">
+            <div class="cv-item-title">
+              <span>Sponge City — Interactive Urban Drainage Simulation</span>
+              <span style="color:var(--blue);">Engineering Club Project</span>
+            </div>
+            <div class="cv-item-sub">Mohamed Khider University of Biskra</div>
+            <div class="cv-bullet">• Developed a web-based 3D simulation comparing conventional urban drainage with sponge city infrastructure, applying the Rational Method (Q = C·i·A) with runoff coefficients of C=0.9 (conventional) and C=0.2 (sponge city).</div>
+            <div class="cv-bullet">• Built an interactive 3D environment using Three.js, including a custom GLB model loader (FileReader API) to work around browser file-access restrictions.</div>
+            <div class="cv-bullet">• Designed rain particle systems with object pooling, a flood-plane overlay, and mode-based visual effects to represent runoff versus absorption.</div>
+            <div class="cv-bullet">• Authored a 14-page technical reference guide documenting a four-layer permeable pavement system (Porous Concrete, Crusher Course, Geotextile Fabric, Underground Pipe).</div>
+            <div class="cv-bullet">• Final deliverables reviewed and approved by the course instructor.</div>
+          </div>
+        </div>
+
+        <div class="cv-resume-section">
+          <div class="cv-resume-heading" data-en="CERTIFICATIONS & HONORS" data-ar="الشهادات والاعتمادات">CERTIFICATIONS & HONORS</div>
+          <div class="cv-bullet"><strong>1st Dan Black Belt</strong>, Vietnamese Traditional Martial Arts (Vocotruyen) — World Federation of Vietnam Vocotruyen (WFVV)</div>
+          <div class="cv-bullet"><strong>Certificate of Completion, “1 Million Prompters”</strong> (AI Prompt Engineering) — Dubai Future Foundation / Dubai Centre for Artificial Intelligence (DCAI)</div>
+          <div class="cv-bullet"><strong>Advanced Microsoft Excel</strong> — Edraak (Complex formulas, conditional formatting, reporting, charts)</div>
+          <div class="cv-bullet"><strong>Microsoft Office 365 Professional</strong> — Edraak</div>
+          <div class="cv-bullet"><strong>English Conversational Skills for Beginners Series, Levels 1–3</strong> — British Council / Edraak</div>
+        </div>
+
+        <div class="cv-resume-section">
+          <div class="cv-resume-heading" data-en="TECHNICAL SKILLS" data-ar="المهارات التقنية">TECHNICAL SKILLS</div>
+          <div class="cv-bullet"><strong>Hydraulics & Hydrology:</strong> Rational Method (Q=C·i·A), runoff coefficient analysis, urban drainage system design, comparative infrastructure modeling, fluid mechanics.</div>
+          <div class="cv-bullet"><strong>Simulation & Web Development:</strong> HTML5, JavaScript (ES6+), Three.js (3D visualization, particle systems, object pooling, GLB loading via FileReader API), Modern CSS.</div>
+          <div class="cv-bullet"><strong>Data & Productivity Software:</strong> Microsoft Excel — Advanced (conditional formatting, mathematical & financial functions, reporting, charts), Microsoft Office 365.</div>
+          <div class="cv-bullet"><strong>AI & Modern Tools:</strong> Certified Prompt Engineering for generative AI systems and automated workflows.</div>
+        </div>
+
+        <div class="cv-resume-section" style="margin-bottom:0;">
+          <div class="cv-resume-heading" data-en="LANGUAGES" data-ar="اللغات">LANGUAGES</div>
+          <div class="cv-bullet"><strong>Arabic:</strong> Native (اللغة الأم)</div>
+          <div class="cv-bullet"><strong>English:</strong> Intermediate — Actively preparing for IELTS/TOEFL academic certification.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#home"><span class="brand-mark">TG</span><span>TAYSSIR<span class="brand-dot">.</span></span></a>
+    <p data-en="Built with curiosity. Hydraulics & technology enthusiast." data-ar="بُني بشغف المعرفة. طالب هيدروليك ومهتم بالتكنولوجيا.">Built with curiosity. Hydraulics & technology enthusiast.</p>
+    <span class="footer-copy">© <span id="year"></span> Tayssir Guebouri</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
