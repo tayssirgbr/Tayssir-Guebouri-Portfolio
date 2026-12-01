@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="page-glow glow-one"></div><div class="page-glow glow-two"></div>
+  <div class="bg-glows" aria-hidden="true"><div class="page-glow glow-one"></div><div class="page-glow glow-two"></div></div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Tayssir Guebouri home"><span class="brand-mark">TG</span><span>TAYSSIR<span class="brand-dot">.</span></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
@@ -146,19 +146,58 @@
         </div>
       </article>
 
+      <article class="project-card sponge-project" style="margin-top:20px;">
+        <div class="sponge-gallery theis-gallery">
+          <figure>
+            <img src="assets/theis-3d-simulation.png" alt="Interactive 3D hydrogeological model and cone of depression for the Theis equation">
+            <figcaption><span>01</span><span data-en="3D CONE OF DEPRESSION & PARAMETERS" data-ar="مخروط الهبوط 3D والمعاملات">3D CONE OF DEPRESSION & PARAMETERS</span></figcaption>
+          </figure>
+          <figure>
+            <img src="assets/theis-superposition-lab.png" alt="Bi-logarithmic curve matching superposition laboratory with Pivot Point A">
+            <figcaption><span>02</span><span data-en="BI-LOG SUPERPOSITION & PIVOT A" data-ar="التطابق البياني ونقطة الارتكاز A">BI-LOG SUPERPOSITION & PIVOT A</span></figcaption>
+          </figure>
+        </div>
+        <div class="sponge-copy">
+          <div class="project-number">FEATURED HYDROGEOLOGY PROJECT <span>02</span></div>
+          <h3>Loi de Theis <span>/ محاكاة قانون ثيس في الهيدروجيولوجيا</span></h3>
+          <p data-en="An interactive bilingual (FR/AR) DataShow web simulation modeling transient groundwater flow in a confined aquifer using the analytical Theis (1935) equation. Features real-time unit conversion, a 2D aquifer cross-section, an interactive Three.js 3D cone of depression with radial flow particles, a bi-logarithmic curve-matching laboratory (Pivot Point A), theory reference, and step-by-step Exercise 4 solution." data-ar="محاكاة ويب تفاعلية ثنائية اللغة (فرنسية/عربية) مصممة للعرض التعليمي (DataShow) لنمذجة الجريان الانتقالي في طبقة مائية محصورة وفق معادلة ثيس التحليلية (1935). تتضمن تحويلاً فورياً للوحدات، مقطعاً عرضياً 2D، نموذجاً ثلاثي الأبعاد تفاعلياً بـ Three.js لمخروط الهبوط وحركة المياه، مختبر تطابق بياني ثنائي اللوغاريتم (نقطة الارتكاز A)، درساً نظرياً، وحلاً تدريجياً للتمرين الرابع.">An interactive bilingual (FR/AR) DataShow web simulation modeling transient groundwater flow in a confined aquifer using the analytical Theis (1935) equation. Features real-time unit conversion, a 2D aquifer cross-section, an interactive Three.js 3D cone of depression with radial flow particles, a bi-logarithmic curve-matching laboratory (Pivot Point A), theory reference, and step-by-step Exercise 4 solution.</p>
+
+          <div class="project-specs">
+            <div class="spec-box"><span class="spec-label" data-en="Theis Equations" data-ar="معادلات ثيس">Theis Equations</span><span class="spec-val">s = (Q/4πT)·W(u) <span>& u</span></span></div>
+            <div class="spec-box"><span class="spec-label" data-en="Interactive Views" data-ar="العرض التفاعلي">Interactive Views</span><span class="spec-val">2D Cross-Section <span>& 3D Three.js</span></span></div>
+            <div class="spec-box"><span class="spec-label" data-en="Curve Matching" data-ar="المطابقة البيانية">Curve Matching</span><span class="spec-val">Bi-Log Lab <span>+ Pivot Point A</span></span></div>
+            <div class="spec-box"><span class="spec-label" data-en="Pedagogical Modes" data-ar="الأوضاع التعليمية">Pedagogical Modes</span><span class="spec-val">FR / AR <span>· Course + Exo 4</span></span></div>
+          </div>
+
+          <div class="project-pills">
+            <span>Hydrogeology</span>
+            <span>Theis Well Function W(u)</span>
+            <span>Three.js 3D</span>
+            <span>Bi-Log Superposition</span>
+            <span>Confined Aquifer</span>
+            <span>DataShow Ready</span>
+          </div>
+          <a class="project-link" href="./theis/index.html" target="_blank" rel="noopener noreferrer">
+            <span data-en="Open live simulation" data-ar="افتح المحاكاة التفاعلية">Open live simulation</span>
+            <span class="link-arrow">↗</span>
+          </a>
+        </div>
+      </article>
+
       <article class="project-card featured-project" style="margin-top:20px;">
         <div class="project-visual game-visual">
-          <div class="visual-topline"><span>PROJECT / 002</span><span>EDTECH · HYDRAULIC DECISIONS</span></div>
+          <div class="visual-topline"><span>PROJECT / 003</span><span>EDTECH · HYDRAULIC DECISIONS</span></div>
           <div class="game-symbol">
             <div class="symbol-ring ring-1"></div>
             <div class="symbol-ring ring-2"></div>
-            <div class="symbol-drop">H<span>₂</span>O</div>
-            <div class="symbol-cross">+</div>
+            <div class="game-logo-frame">
+              <img src="assets/emergency-engineer-logo.jpg" alt="Hydraulic Emergency Engineer logo" class="game-logo-img">
+            </div>
           </div>
-          <div class="visual-bottomline"><span>LEARN BY SIMULATION</span><span>02 — 02</span></div>
+          <div class="visual-bottomline"><span>LEARN BY SIMULATION</span><span>03 — 03</span></div>
         </div>
         <div class="project-content">
-          <div class="project-number">FEATURED APPLICATION <span>02</span></div>
+          <div class="project-number">FEATURED APPLICATION <span>03</span></div>
           <h3>Hydraulic Emergency Engineer</h3>
           <p data-en="An interactive educational web application that challenges players with practical hydraulic engineering decisions during emergency infrastructure scenarios and water distribution stress tests." data-ar="تطبيق ويب تعليمي تفاعلي يضع المستخدم أمام قرارات واقعية في الهندسة الهيدروليكية أثناء حالات الطوارئ في البنية التحتية واختبارات إجهاد شبكات التوزيع.">An interactive educational web application that challenges players with practical hydraulic engineering decisions during emergency infrastructure scenarios and water distribution stress tests.</p>
           <div class="project-pills"><span>Hydraulics</span><span>Educational Game</span><span>Interactive Web App</span><span>Decision Scenarios</span></div>
@@ -175,7 +214,7 @@
           <b data-en="More engineering projects under development" data-ar="مشاريع هندسية وتطبيقية أخرى قيد التطوير">More engineering projects under development</b>
           <p data-en="Applying computational tools to solve real-world water management and environmental infrastructure challenges." data-ar="توظيف البرمجيات والأدوات الحسابية لحل تحديات إدارة الموارد المائية والبنية التحتية البيئية.">Applying computational tools to solve real-world water management and environmental infrastructure challenges.</p>
         </div>
-        <span class="future-index">03 / ACTIVE</span>
+        <span class="future-index">04 / ACTIVE</span>
       </div>
     </div></section>
 
@@ -376,7 +415,7 @@
         </div>
 
         <div class="cv-resume-section">
-          <div class="cv-resume-heading" data-en="FEATURED ENGINEERING PROJECT" data-ar="المشروع الهندسي الرئيسي">FEATURED ENGINEERING PROJECT</div>
+          <div class="cv-resume-heading" data-en="FEATURED ENGINEERING PROJECTS" data-ar="المشاريع الهندسية الرئيسية">FEATURED ENGINEERING PROJECTS</div>
           <div class="cv-item">
             <div class="cv-item-title">
               <span>Sponge City — Interactive Urban Drainage Simulation</span>
@@ -388,6 +427,16 @@
             <div class="cv-bullet">• Designed rain particle systems with object pooling, a flood-plane overlay, and mode-based visual effects to represent runoff versus absorption.</div>
             <div class="cv-bullet">• Authored a 14-page technical reference guide documenting a four-layer permeable pavement system (Porous Concrete, Crusher Course, Geotextile Fabric, Underground Pipe).</div>
             <div class="cv-bullet">• Final deliverables reviewed and approved by the course instructor.</div>
+          </div>
+          <div class="cv-item" style="margin-top:14px;">
+            <div class="cv-item-title">
+              <span>Loi de Theis — Interactive Hydrogeology Simulation (DataShow)</span>
+              <span style="color:var(--blue);">Hydrogeology Simulation</span>
+            </div>
+            <div class="cv-item-sub">Transient Confined Aquifer Modeling · Bilingual (FR/AR)</div>
+            <div class="cv-bullet">• Implemented the analytical Theis (1935) well function W(u) and transient drawdown equation s = (Q/4πT)·W(u) with real-time SI unit conversion.</div>
+            <div class="cv-bullet">• Built a synchronized 2D aquifer cross-section and interactive Three.js 3D cone of depression with radial groundwater flow particles and half-cutaway mode.</div>
+            <div class="cv-bullet">• Created an interactive bi-logarithmic curve-matching laboratory (Pivot Point A) for determining Transmissivity (T) and Storage Coefficient (S).</div>
           </div>
         </div>
 

@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loi de Theis — Hydrogéologie (DataShow)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 for Real Interactive 3D Hydrogeological Model -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        [dir="rtl"] body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        input[type="range"] {
+            accent-color: #0891b2;
+            cursor: pointer;
+        }
+        .dark input[type="range"] {
+            accent-color: #22d3ee;
+        }
+        /* Clean, high-visibility scrollbars for zoomed canvases on DataShow */
+        .scroll-viewport {
+            overflow: auto;
+            direction: ltr;
+            scrollbar-width: auto;
+            scrollbar-color: #0891b2 #e2e8f0;
+        }
+        .dark .scroll-viewport {
+            scrollbar-color: #22d3ee #1e293b;
+        }
+        .scroll-viewport::-webkit-scrollbar {
+            width: 11px;
+            height: 11px;
+        }
+        .scroll-viewport::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+        .dark .scroll-viewport::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .scroll-viewport::-webkit-scrollbar-thumb {
+            background: #0891b2;
+            border-radius: 6px;
+            border: 2px solid #f1f5f9;
+        }
+        .dark .scroll-viewport::-webkit-scrollbar-thumb {
+            background: #22d3ee;
+            border-color: #1e293b;
+        }
+        .mode-btn.active {
+            background-color: #0e7490;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(14, 116, 144, 0.35);
+        }
+        .dark .mode-btn.active {
+            background-color: #06b6d4;
+            color: #0f172a;
+        }
+        .subtab-btn.active {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+        .dark .subtab-btn.active {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+        .view-toggle.active {
+            background-color: #0891b2;
+            color: #ffffff;
+        }
+        .dark .view-toggle.active {
+            background-color: #22d3ee;
+            color: #0f172a;
+        }
+        .cam-btn.active {
+            background-color: #06b6d4;
+            color: #0f172a;
+            border-color: #22d3ee;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-slate-900 text-white flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0 0l-4-4m4 4l4-4M4 10c2.5 0 4 2 8 2s5.5-2 8-2M4 15c2.5 0 4 2 8 2s5.5-2 8-2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight" data-i18n="appTitle">
+                        Loi de Theis — Hydrogéologie
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold" data-i18n="appSubtitle">
+                        Régime Transitoire • Nappe Captive (DataShow)
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3 INDEPENDENT TOP-LEVEL TABS -->
+            <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <button data-mode="modeSim" class="mode-btn active px-3.5 sm:px-4 py-2 rounded-xl text-sm sm:text-base font-extrabold transition flex items-center gap-1.5">
+                    <span>🔬</span>
+                    <span data-i18n="modeSim">Simulation Theis</span>
+                </button>
+                <button data-mode="modeCourse" class="mode-btn px-3.5 sm:px-4 py-2 rounded-xl text-sm sm:text-base font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition flex items-center gap-1.5">
+                    <span>📖</span>
+                    <span data-i18n="modeCourse">Cours Theis</span>
+                </button>
+                <button data-mode="modeExo4" class="mode-btn px-3.5 sm:px-4 py-2 rounded-xl text-sm sm:text-base font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition flex items-center gap-1.5">
+                    <span>📝</span>
+                    <span data-i18n="modeExo4">Exercice 4</span>
+                </button>
+            </nav>
+
+            <!-- Utility Controls: FR/AR, Light/Dark, Fullscreen -->
+            <div class="flex items-center gap-2">
+                <button id="btnLang" class="px-3.5 py-2 rounded-xl text-sm font-extrabold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-cyan-50 dark:hover:bg-slate-700 transition">
+                    FR / عربي
+                </button>
+                <button id="btnTheme" class="px-3.5 py-2 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-cyan-50 dark:hover:bg-slate-700 transition" title="Clair / Sombre">
+                    <span id="themeIcon">☀️</span>
+                </button>
+                <button id="btnFullscreen" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+                    <span>⛶</span>
+                    <span class="hidden md:inline" data-i18n="fullscreen">Plein écran</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: SIMULATION THEIS                                        -->
+        <!-- ============================================================== -->
+        <section id="modeSim" class="mode-panel space-y-5">
+            <!-- Sub-tabs inside Simulation -->
+            <div class="flex flex-wrap gap-2">
+                <button data-subtab="sim1A" class="subtab-btn sim-subtab active px-5 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm transition" data-i18n="subSim1A">
+                    Simulation interactive
+                </button>
+                <button data-subtab="sim1B" class="subtab-btn sim-subtab px-5 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-i18n="subSim1B">
+                    Laboratoire de superposition
+                </button>
+            </div>
+
+            <!-- ==================== SUB-TAB 1A: INTERACTIVE SIMULATION ==================== -->
+            <div id="sim1A" class="sim-panel space-y-5">
+                <!-- Live KPI Readouts -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400" data-i18n="kpiU">Paramètre sans dimension u = r²S / (4Tt)</div>
+                        <div id="valU" dir="ltr" class="text-2xl sm:text-3xl font-extrabold font-mono text-cyan-700 dark:text-cyan-400 mt-1">0.000</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400" data-i18n="kpiW">Fonction de puits W(u)</div>
+                        <div id="valW" dir="ltr" class="text-2xl sm:text-3xl font-extrabold font-mono text-indigo-700 dark:text-indigo-400 mt-1">0.000</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400" data-i18n="kpiS">Rabattement s</span>
+                            <select id="unitSDisp" dir="ltr" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                                <option value="m">m</option>
+                                <option value="cm">cm</option>
+                            </select>
+                        </div>
+                        <div id="valS" dir="ltr" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">0.00 m</div>
+                    </div>
+                </div>
+
+                <!-- Grid: Left Controls (Full Unit Conversion) + Right Visualizations -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left Control Panel -->
+                    <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <h2 class="text-lg font-extrabold text-slate-800 dark:text-slate-100" data-i18n="simParamsTitle">Paramètres & Conversion d'Unités</h2>
+
+                        <!-- Q with Unit Selector -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-sm font-bold" data-i18n="lblQ">Débit Q</label>
+                                <div class="flex items-center gap-1.5" dir="ltr">
+                                    <input id="inQ" type="number" step="any" value="540" class="w-24 px-2 py-1 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-right">
+                                    <select id="unitQ" class="px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                                        <option value="m3h" selected>m³/h</option>
+                                        <option value="m3s">m³/s</option>
+                                        <option value="m3j">m³/j</option>
+                                        <option value="Ls">L/s</option>
+                                        <option value="Lmin">L/min</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input id="slQ" type="range" min="1" max="1000" step="1" value="540" class="w-full" dir="ltr">
+                            <div class="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold" dir="ltr">SI : <span id="siQ">0.1500</span> m³/s</div>
+                        </div>
+
+                        <!-- T with Unit Selector -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-sm font-bold" data-i18n="lblT">Transmissivité T</label>
+                                <div class="flex items-center gap-1.5" dir="ltr">
+                                    <input id="inT" type="number" step="any" value="0.08" class="w-24 px-2 py-1 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-right">
+                                    <select id="unitT" class="px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                                        <option value="m2s" selected>m²/s</option>
+                                        <option value="m2h">m²/h</option>
+                                        <option value="m2j">m²/j</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input id="slT" type="range" min="-4" max="-1" step="0.01" value="-1.097" class="w-full" dir="ltr">
+                            <div class="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold" dir="ltr">SI : <span id="siT">8.00 × 10⁻²</span> m²/s</div>
+                        </div>
+
+                        <!-- S (Dimensionless) -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-sm font-bold" data-i18n="lblS">Emmagasinement S</label>
+                                <span id="dispS" dir="ltr" class="text-sm font-mono font-bold text-cyan-700 dark:text-cyan-400">2.84 × 10⁻⁴</span>
+                            </div>
+                            <input id="slS" type="range" min="-5" max="-2" step="0.01" value="-3.547" class="w-full" dir="ltr">
+                        </div>
+
+                        <!-- r with Unit Selector -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-sm font-bold" data-i18n="lblR">Distance r</label>
+                                <div class="flex items-center gap-1.5" dir="ltr">
+                                    <input id="inR" type="number" step="any" value="28.5" class="w-24 px-2 py-1 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-right">
+                                    <select id="unitR" class="px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                                        <option value="m" selected>m</option>
+                                        <option value="cm">cm</option>
+                                        <option value="km">km</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input id="slR" type="range" min="5" max="200" step="0.5" value="28.5" class="w-full" dir="ltr">
+                            <div class="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold" dir="ltr">SI : <span id="siR">28.50</span> m</div>
+                        </div>
+
+                        <!-- t with Unit Selector -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-sm font-bold" data-i18n="lblTime">Temps t</label>
+                                <div class="flex items-center gap-1.5" dir="ltr">
+                                    <input id="inTime" type="number" step="any" value="30" class="w-24 px-2 py-1 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-right">
+                                    <select id="unitTime" class="px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                                        <option value="s">s</option>
+                                        <option value="min" selected>min</option>
+                                        <option value="h">h</option>
+                                        <option value="j">j</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input id="slTime" type="range" min="1" max="1440" step="1" value="30" class="w-full" dir="ltr">
+                            <div class="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold" dir="ltr">SI : <span id="siTime">1800</span> s</div>
+                        </div>
+
+                        <!-- Animation Controls -->
+                        <div class="flex gap-2 pt-1">
+                            <button id="btnPlay" class="flex-1 py-2.5 rounded-xl font-extrabold text-sm bg-cyan-700 hover:bg-cyan-800 text-white transition shadow-sm" data-i18n="btnPlay">▶ Animer le temps t</button>
+                            <button id="btnResetSim" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition" data-i18n="btnReset">↺ Réinitialiser</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Visualization Area -->
+                    <div class="lg:col-span-8 space-y-5">
+                        <!-- TOP VISUAL: 2D CROSS-SECTION / REAL THREE.JS 3D MODEL -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <h3 class="text-sm sm:text-base font-extrabold" data-i18n="aquiferTitle">Aquifère Captif & Cône de Rabattement</h3>
+                                    <!-- 2D / 3D Toggle -->
+                                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700" dir="ltr">
+                                        <button id="btnView2D" class="view-toggle active px-3.5 py-1 rounded-lg text-xs font-extrabold transition">2D</button>
+                                        <button id="btnView3D" class="view-toggle px-3.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 transition">3D</button>
+                                    </div>
+                                </div>
+
+                                <!-- 2D Zoom Controls -->
+                                <div id="controls2D" class="flex items-center gap-1.5" dir="ltr">
+                                    <button id="btnAqZoomOut" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">➖</button>
+                                    <span id="lblAqZoom" class="text-xs font-mono font-bold w-11 text-center">100%</span>
+                                    <button id="btnAqZoomIn" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">➕</button>
+                                    <button id="btnAqZoomReset" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">100%</button>
+                                </div>
+
+                                <!-- 3D Camera & Cutaway Controls -->
+                                <div id="controls3D" class="hidden flex flex-wrap items-center gap-1.5">
+                                    <button id="btnCamIso" class="cam-btn active px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 transition" data-i18n="camIso">3D Isométrique</button>
+                                    <button id="btnCamSide" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 transition" data-i18n="camSide">Coupe</button>
+                                    <button id="btnCamTop" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 transition" data-i18n="camTop">Dessus</button>
+                                    <button id="btnHalfCut" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/50 transition" data-i18n="btnHalfCut">✂️ Coupe 1/2</button>
+                                    <div class="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                                        <span data-i18n="roofOp">Toit</span>
+                                        <input id="slRoofOp" type="range" min="0" max="0.85" step="0.05" value="0.35" class="w-14" dir="ltr">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2D Scrollable Viewport -->
+                            <div id="wrap2D" class="scroll-viewport h-[340px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                                <canvas id="canvasAquifer2D" dir="ltr" class="block"></canvas>
+                            </div>
+
+                            <!-- 3D Three.js Interactive Viewport -->
+                            <div id="wrap3D" class="hidden relative h-[400px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden cursor-grab active:cursor-grabbing select-none" dir="ltr">
+                                <div id="threeMount" class="w-full h-full"></div>
+
+                                <!-- Floating 3D-Projected Piezometer Label -->
+                                <div id="label3DPiezo" class="pointer-events-none absolute px-2.5 py-1 rounded-lg bg-slate-950/90 border border-emerald-400 text-emerald-300 font-mono text-xs font-extrabold shadow-lg whitespace-nowrap" style="transform: translate(-50%, -120%);">
+                                    Piézomètre: r = 28.5 m | s = 0.00 m
+                                </div>
+                                <!-- Floating 3D-Projected Well Label -->
+                                <div id="label3DWell" class="pointer-events-none absolute px-2.5 py-1 rounded-lg bg-slate-950/90 border border-cyan-400 text-cyan-300 font-mono text-xs font-extrabold shadow-lg whitespace-nowrap" style="transform: translate(-50%, -130%);">
+                                    Forage (Q)
+                                </div>
+
+                                <!-- On-screen Layer Legend (Top Left) -->
+                                <div class="pointer-events-none absolute top-3 left-3 bg-slate-950/85 backdrop-blur border border-slate-700/80 rounded-xl px-3 py-2 text-[11px] font-bold text-slate-200 space-y-1 shadow-lg">
+                                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-slate-400/70 border border-slate-300 inline-block"></span><span data-i18n="legRoof">Toit imperméable</span></div>
+                                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-cyan-500/70 border border-cyan-300 inline-block"></span><span data-i18n="legAq">Aquifère captif (T, S)</span></div>
+                                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-slate-700 border border-slate-500 inline-block"></span><span data-i18n="legBase">Substratum imperméable</span></div>
+                                    <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-sky-300 inline-block"></span><span data-i18n="legNS">Niveau statique (NS)</span></div>
+                                </div>
+
+                                <!-- Color-Bar Legend for Drawdown s (Top Right) -->
+                                <div class="pointer-events-none absolute top-3 right-3 bg-slate-950/85 backdrop-blur border border-slate-700/80 rounded-xl px-3 py-2 text-[11px] font-mono font-bold text-slate-200 shadow-lg flex flex-col items-center gap-1">
+                                    <span class="text-[10px] text-slate-400">s (m)</span>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-3 h-20 rounded-full" style="background: linear-gradient(to bottom, #ef4444, #f59e0b, #22d3ee, #0284c7);"></div>
+                                        <div class="flex flex-col justify-between h-20 text-[10px]">
+                                            <span id="legSmax">s_max</span>
+                                            <span id="legSmid">s/2</span>
+                                            <span>0.0 m</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom Hint -->
+                                <div class="pointer-events-none absolute bottom-2.5 left-3 text-[11px] font-bold text-slate-300 bg-slate-900/80 border border-slate-700/60 px-2.5 py-1 rounded-lg" data-i18n="hint3D">
+                                    🖱️ Glisser: Pivoter 360° • Molette: Zoomer
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BOTTOM VISUAL: MAIN THEIS BI-LOG CURVE WITH ZOOM + SCROLLBARS -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm sm:text-base font-extrabold" data-i18n="bilogTitle">Courbe Type Bi-Logarithmique : W(u) = f(1/u)</h3>
+                                    <span id="livePointTag" dir="ltr" class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">1/u = ... | W(u) = ...</span>
+                                </div>
+                                <div class="flex items-center gap-1.5" dir="ltr">
+                                    <button id="btnCurveZoomOut" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">➖</button>
+                                    <span id="lblCurveZoom" class="text-xs font-mono font-bold w-11 text-center">100%</span>
+                                    <button id="btnCurveZoomIn" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">➕</button>
+                                    <button id="btnCurveZoomReset" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">100%</button>
+                                </div>
+                            </div>
+                            <div id="wrapCurve" class="scroll-viewport h-[310px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+                                <canvas id="canvasStateCurve" dir="ltr" class="block"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SUB-TAB 1B: SUPERPOSITION LAB & PIVOT POINT A ==================== -->
+            <div id="sim1B" class="sim-panel hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: Interactive Draggable + Slider Bi-Log Canvas -->
+                    <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-lg font-extrabold" data-i18n="labTitle">Laboratoire de Superposition Bi-Logarithmique</h2>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="labHint">Utilisez les curseurs ci-dessous OU glissez directement à la souris pour superposer les points orange sur la Courbe Type.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <select id="selDataset" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                                    <option value="standard" data-i18n="dsStd">Données Exo 4</option>
+                                    <option value="random" data-i18n="dsRand">Nouvelles données</option>
+                                </select>
+                                <button id="btnAutoMatch" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm" data-i18n="btnAutoMatch">✨ Trouver le bon alignement</button>
+                            </div>
+                        </div>
+
+                        <!-- Zoom bar for Lab -->
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span id="labMatchBadge" class="font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">⚠️ À aligner</span>
+                            <div class="flex items-center gap-1.5" dir="ltr">
+                                <button id="btnLabZoomOut" class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">➖</button>
+                                <span id="lblLabZoom" class="font-mono font-bold w-11 text-center">100%</span>
+                                <button id="btnLabZoomIn" class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">➕</button>
+                                <button id="btnLabZoomReset" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">100%</button>
+                            </div>
+                        </div>
+
+                        <!-- Scrollable + Draggable Lab Canvas -->
+                        <div id="wrapLab" class="scroll-viewport h-[430px] w-full rounded-xl border border-slate-200 dark:border-slate-800 cursor-grab active:cursor-grabbing bg-white dark:bg-slate-950">
+                            <canvas id="canvasLab" dir="ltr" class="block"></canvas>
+                        </div>
+
+                        <!-- Smooth Horizontal & Vertical Sliders -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span data-i18n="slShiftX">↔ Translation Horizontale (Axe t/r²)</span>
+                                    <span id="dispShiftX" dir="ltr" class="font-mono text-cyan-700 dark:text-cyan-400">0.00</span>
+                                </div>
+                                <input id="slLabX" type="range" min="1.5" max="5.5" step="0.01" value="3.2" class="w-full" dir="ltr">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span data-i18n="slShiftY">↕ Translation Verticale (Axe s)</span>
+                                    <span id="dispShiftY" dir="ltr" class="font-mono text-cyan-700 dark:text-cyan-400">0.00</span>
+                                </div>
+                                <input id="slLabY" type="range" min="-1.0" max="2.5" step="0.01" value="1.1" class="w-full" dir="ltr">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Crystal-Clear Pedagogical Pivot Point A Panel -->
+                    <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <h3 class="text-lg font-extrabold text-indigo-700 dark:text-indigo-400" data-i18n="pivotHeader">Comprendre & Calculer au Point Pivot A</h3>
+
+                        <!-- Short Pedagogical Explanation -->
+                        <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300" data-i18n="pivotExplain">
+                            Le Point Pivot A est un point de référence choisi après superposition des deux courbes. Pour simplifier le calcul, on fixe ses coordonnées sur la Courbe Type à W(u)_A = 1 et 1/u_A = 10, puis on lit directement s_A et (t/r²)_A correspondants sur le calque expérimental.
+                        </div>
+
+                        <!-- Step 1: Reading -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" data-i18n="pStep1">Étape 1 — Lecture au Point Pivot A</div>
+                            <div class="text-xs sm:text-sm font-mono space-y-1" dir="ltr">
+                                <div>• <span class="text-indigo-600 dark:text-indigo-400 font-bold">W(u)<sub>A</sub> = 1</span> &nbsp;|&nbsp; <span class="text-indigo-600 dark:text-indigo-400 font-bold">(1/u)<sub>A</sub> = 10</span></div>
+                                <div>• <span class="text-emerald-600 dark:text-emerald-400 font-bold">s<sub>A</sub> = <span id="labSA">0.150</span> m</span></div>
+                                <div>• <span class="text-cyan-700 dark:text-cyan-400 font-bold">(t/r²)<sub>A</sub> = <span id="labTR2min">1.50×10⁻³</span> min/m²</span></div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 pl-3">= <span id="labTR2s" class="font-bold text-slate-700 dark:text-slate-300">9.00×10⁻²</span> s/m² &nbsp;(Q = <span id="labQdisp">0.150</span> m³/s)</div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Transmissivity T -->
+                        <div class="p-3.5 rounded-xl bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-900 space-y-1.5">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-800 dark:text-cyan-300" data-i18n="pStep2">Étape 2 — Transmissivité T</div>
+                            <div class="text-xs font-mono text-slate-600 dark:text-slate-400" dir="ltr">T = [ Q / (4π · s<sub>A</sub>) ] · W(u)<sub>A</sub></div>
+                            <div id="labAN_T" dir="ltr" class="text-xs font-mono text-slate-700 dark:text-slate-300">A.N. : T = [ 0.15 / (4π × 0.15) ] × 1</div>
+                            <div class="text-lg font-extrabold font-mono text-cyan-700 dark:text-cyan-400 pt-0.5" dir="ltr">
+                                T = <span id="labT">—</span> m²/s
+                            </div>
+                            <div class="text-xs font-mono font-bold text-cyan-800 dark:text-cyan-300" dir="ltr">
+                                (= <span id="labTday">—</span> m²/j)
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Storage Coefficient S -->
+                        <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 space-y-1.5">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300" data-i18n="pStep3">Étape 3 — Emmagasinement S</div>
+                            <div class="text-xs font-mono text-slate-600 dark:text-slate-400" dir="ltr">S = 4 · T · (t/r²)<sub>A</sub> / (1/u)<sub>A</sub></div>
+                            <div id="labAN_S" dir="ltr" class="text-xs font-mono text-slate-700 dark:text-slate-300">A.N. : S = 4 × T × (t/r²) / 10</div>
+                            <div class="text-lg font-extrabold font-mono text-emerald-700 dark:text-emerald-400 pt-0.5" dir="ltr">
+                                S = <span id="labS">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2: COURS THEIS (STANDALONE)                                -->
+        <!-- ============================================================== -->
+        <section id="modeCourse" class="mode-panel hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-cyan-700 dark:text-cyan-400" data-i18n="c1Title">1. Principe & Formules Fondamentales (Theis, 1935)</h2>
+                <p class="text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed" data-i18n="c1Desc">
+                    La solution analytique de Theis (1935), établie par analogie avec la conduction de la chaleur, donne le rabattement s d'une nappe captive en régime transitoire lors d'un pompage à débit constant Q :
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" dir="ltr">
+                    <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2" data-i18n="eqDrawdown">Équation du rabattement (III.1)</div>
+                        <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white">s = (Q / 4πT) · W(u)</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2" data-i18n="eqU">Paramètre réduit u (III.2)</div>
+                        <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white">u = (r² · S) / (4 · T · t)</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm sm:text-base font-medium pt-2">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40"><strong class="font-mono text-cyan-700 dark:text-cyan-400">s</strong> : <span data-i18n="vS">Rabattement mesuré (m)</span></div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40"><strong class="font-mono text-cyan-700 dark:text-cyan-400">Q</strong> : <span data-i18n="vQ">Débit constant de pompage (m³/s)</span></div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40"><strong class="font-mono text-cyan-700 dark:text-cyan-400">T</strong> : <span data-i18n="vT">Transmissivité de l'aquifère (m²/s)</span></div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40"><strong class="font-mono text-cyan-700 dark:text-cyan-400">S</strong> : <span data-i18n="vScoef">Coefficient d'emmagasinement (sans unité)</span></div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40"><strong class="font-mono text-cyan-700 dark:text-cyan-400">r</strong> : <span data-i18n="vR">Distance puits–piézomètre (m)</span></div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40"><strong class="font-mono text-cyan-700 dark:text-cyan-400">t</strong> : <span data-i18n="vTime">Temps depuis le début du pompage (s)</span></div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-cyan-700 dark:text-cyan-400" data-i18n="c2Title">2. Les 8 Hypothèses d'Application (Conditions de Validité)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm sm:text-base font-medium">
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">1.</span> <span data-i18n="h1">Écoulement en régime transitoire (rabattement variable dans le temps).</span></div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">2.</span> <span data-i18n="h2">Libération instantanée de l'eau d'emmagasinement avec la baisse de charge.</span></div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">3.</span> <span data-i18n="h3">Diamètre du puits de pompage très faible (négligeable).</span></div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">4.</span> <span data-i18n="h4">Aquifère horizontal, homogène, isotrope, infini et d'épaisseur constante.</span></div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">5.</span> <span data-i18n="h5">Aquifère à nappe captive (toit et mur imperméables).</span></div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">6.</span> <span data-i18n="h6">Puits de pompage parfait (écoulement radial bidimensionnel).</span></div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">7.</span> <span data-i18n="h7">Débit pompé Q strictement constant.</span></div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"><span class="font-extrabold text-cyan-700 dark:text-cyan-400">8.</span> <span data-i18n="h8">Nappe initialement au repos (surface piézométrique horizontale).</span></div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-cyan-700 dark:text-cyan-400" data-i18n="c3Title">3. Mode Opératoire (Superposition Bi-Logarithmique)</h2>
+                <ol class="space-y-3 text-sm sm:text-base font-medium text-slate-700 dark:text-slate-300">
+                    <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50"><strong class="text-cyan-700 dark:text-cyan-400">1.</strong> <span data-i18n="op1">Construire la courbe type renversée W(u) = f(1/u) sur papier bi-logarithmique.</span></li>
+                    <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50"><strong class="text-cyan-700 dark:text-cyan-400">2.</strong> <span data-i18n="op2">Porter les mesures expérimentales s = f(t/r²) sur une seconde feuille bi-logarithmique de même module.</span></li>
+                    <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50"><strong class="text-cyan-700 dark:text-cyan-400">3.</strong> <span data-i18n="op3">Superposer les deux courbes en maintenant les axes strictement parallèles jusqu'à la meilleure coïncidence.</span></li>
+                    <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50"><strong class="text-cyan-700 dark:text-cyan-400">4.</strong> <span data-i18n="op4">Choisir un Point Pivot A commode : W(u) = 1 et 1/u = 10, puis lire s_A et (t/r²)_A.</span></li>
+                    <li class="p-3.5 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-900 font-mono text-sm sm:text-base" dir="ltr">
+                        <strong>5.</strong> T = [Q / (4π · s<sub>A</sub>)] · W(u)<sub>A</sub> &nbsp;&nbsp;|&nbsp;&nbsp; S = 4 · T · (t/r²)<sub>A</sub> / (1/u)<sub>A</sub>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: EXERCICE 4 (STANDALONE)                                 -->
+        <!-- ============================================================== -->
+        <section id="modeExo4" class="mode-panel hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-cyan-700 dark:text-cyan-400" data-i18n="exoTitle">Exercice d'Application (Exo 4 — Méthode de Theis)</h2>
+                    <span dir="ltr" class="px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-100 text-cyan-900 dark:bg-cyan-900/40 dark:text-cyan-300">Q = 540 m³/h • r = 28,50 m</span>
+                </div>
+                <p class="text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed" data-i18n="exoStatement">
+                    Soit un pompage d'essai, longue durée en régime transitoire à débit constant Q = 540 m³/h. Les mesures de rabattement sont prises dans un piézomètre situé à r = 28,50 m du forage de pompage. Déterminez les paramètres hydrodynamiques T (transmissivité) et S (coefficient d'emmagasinement) suivant la méthode de Theis.
+                </p>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button id="btnNextStep" class="px-5 py-2.5 rounded-xl font-extrabold text-sm sm:text-base bg-cyan-700 hover:bg-cyan-800 text-white transition shadow-sm">
+                        ▶ Afficher l'étape suivante (1/3)
+                    </button>
+                    <button id="btnShowAll" class="px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition" data-i18n="btnShowAll">
+                        Tout afficher
+                    </button>
+                    <button id="btnHideAll" class="px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 transition" data-i18n="btnHideAll">
+                        ↺ Masquer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 1 -->
+            <div id="exoStep1" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 border-l-4 border-indigo-600 border-y border-r border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h3 class="text-lg sm:text-xl font-extrabold text-indigo-700 dark:text-indigo-400" data-i18n="s1Title">Étape 1 — Détermination Graphique (Point Pivot A)</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <div class="lg:col-span-5 space-y-2.5 text-base font-medium">
+                        <p class="text-slate-600 dark:text-slate-400 text-sm" data-i18n="s1Desc">On choisit le point pivot A sur la courbe type tel que W(u) = 1 et 1/u = 10, puis on lit ses coordonnées sur le graphe expérimental :</p>
+                        <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono space-y-1.5 text-sm sm:text-base" dir="ltr">
+                            <div>• W(u)<sub>A</sub> = <strong>1</strong></div>
+                            <div>• (1/u)<sub>A</sub> = <strong>10</strong></div>
+                            <div>• s<sub>A</sub> = <strong class="text-emerald-600 dark:text-emerald-400">0,15 m</strong></div>
+                            <div>• (t/r²)<sub>A</sub> = <strong class="text-cyan-700 dark:text-cyan-400">1,5 × 10⁻³ min/m²</strong></div>
+                            <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">&nbsp;&nbsp;= <strong>9 × 10⁻³ s/m²</strong> <span class="font-sans">(corrigé officiel)</span></div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7">
+                        <div class="relative h-[280px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+                            <canvas id="canvasExo4" dir="ltr" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="exoStep2" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 border-l-4 border-cyan-600 border-y border-r border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                <h3 class="text-lg sm:text-xl font-extrabold text-cyan-700 dark:text-cyan-400" data-i18n="s2Title">Étape 2 — Calcul de la Transmissivité T</h3>
+                <div class="space-y-2 font-mono text-sm sm:text-base bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl" dir="ltr">
+                    <div>• Q = 540 m³/h = 540 / 3600 = <strong>0,15 m³/s</strong></div>
+                    <div>• T = [ Q / (4π · s<sub>A</sub>) ] × W(u)</div>
+                    <div>• A.N. : T = [ 0,15 / (4 × 3,14 × 0,15) ] × 1</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-cyan-700 dark:text-cyan-400 pt-1">
+                        ⇒ T = 7,9 × 10⁻² m²/s &nbsp;(≈ 8 × 10⁻² m²/s)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="exoStep3" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 border-l-4 border-emerald-600 border-y border-r border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                <h3 class="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400" data-i18n="s3Title">Étape 3 — Calcul du Coefficient d'Emmagasinement S</h3>
+                <div class="space-y-2 font-mono text-sm sm:text-base bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl" dir="ltr">
+                    <div>• S = 4 × T × (t/r²)<sub>A</sub> / (1/u)</div>
+                    <div>• A.N. : S = 4 × (7,9 × 10⁻²) × (9 × 10⁻³) / 10</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 pt-1">
+                        ⇒ S = 2,84 × 10⁻⁴ &nbsp;(sans dimension — nappe captive)
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script>
+        /* ==============================================================
+           1. EXACT THEIS WELL FUNCTION W(u) & CANVAS MATH HELPERS
+           ============================================================== */
+        function wellFunctionW(u) {
+            if (u <= 0) return Infinity;
+            if (u > 100) return 0;
+            if (u <= 1.0) {
+                const gamma = 0.5772156649015329;
+                let sum = -gamma - Math.log(u);
+                let term = 1.0;
+                for (let n = 1; n <= 25; n++) {
+                    term *= -u / n;
+                    sum -= term / n;
+                }
+                return Math.max(0, sum);
+            } else {
+                const a1 = 8.5733287401, a2 = 18.0590169730, a3 = 8.6347608925, a4 = 0.2677737343;
+                const b1 = 9.5733223454, b2 = 25.6329561486, b3 = 21.0996530827, b4 = 3.9584969228;
+                const u2 = u * u, u3 = u2 * u, u4 = u3 * u;
+                return (Math.exp(-u) / u) * ((u4 + a1 * u3 + a2 * u2 + a3 * u + a4) / (u4 + b1 * u3 + b2 * u2 + b3 * u + b4));
+            }
+        }
+
+        function formatSci(num, digits = 2) {
+            if (!isFinite(num) || num === 0) return '0';
+            const exp = Math.floor(Math.log10(Math.abs(num)));
+            if (exp >= -2 && exp <= 2) return num.toFixed(digits + 1);
+            const mant = (num / Math.pow(10, exp)).toFixed(digits);
+            const sup = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+            return `${mant} × 10${String(exp).split('').map(c => sup[c] || c).join('')}`;
+        }
+
+        const isDark = () => document.documentElement.classList.contains('dark');
+
+        function setupSizedCanvas(canvas, cssW, cssH) {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.style.width = `${cssW}px`;
+            canvas.style.height = `${cssH}px`;
+            canvas.width = Math.round(cssW * dpr);
+            canvas.height = Math.round(cssH * dpr);
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.direction = 'ltr'; // STRICT LTR ON EVERY CANVAS
+            return ctx;
+        }
+
+        // Dedicated Math Superscript Renderer: draws "10" + superscript exponent cleanly (NEVER flips in RTL)
+        function drawPower10(ctx, exp, x, y, align = 'center', color = '#94a3b8') {
+            ctx.save();
+            ctx.direction = 'ltr';
+            ctx.fillStyle = color;
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            const baseStr = '10';
+            const baseW = ctx.measureText(baseStr).width;
+
+            ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+            const expStr = String(exp);
+            const expW = ctx.measureText(expStr).width;
+            const totalW = baseW + expW + 1;
+
+            let startX = x;
+            if (align === 'center') startX = x - totalW / 2;
+            else if (align === 'right') startX = x - totalW;
+
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.fillText(baseStr, startX, y);
+
+            ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+            ctx.fillText(expStr, startX + baseW + 1, y - 6);
+            ctx.restore();
+        }
+
+        // Reusable Pill Badge helper for crisp, non-overlapping canvas labels
+        function drawPill(ctx, text, x, y, {
+            align = 'left',
+            bg = 'rgba(15, 23, 42, 0.92)',
+            border = '#22d3ee',
+            color = '#f8fafc',
+            font = 'bold 12px Inter, sans-serif',
+            padX = 8,
+            padY = 4
+        } = {}) {
+            ctx.save();
+            ctx.direction = 'ltr';
+            ctx.font = font;
+            ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(text).width;
+            const bw = tw + padX * 2;
+            const bh = 22;
+            let bx = x;
+            if (align === 'center') bx = x - bw / 2;
+            else if (align === 'right') bx = x - bw;
+            const by = y - bh / 2;
+
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = border;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.textAlign = 'left';
+            ctx.fillText(text, bx + padX, y + 0.5);
+            ctx.restore();
+            return { bx, by, bw, bh };
+        }
+
+        /* ==============================================================
+           2. BILINGUAL DICTIONARY (FR / AR) & NAVIGATION
+           ============================================================== */
+        let currentLang = 'fr';
+        const dict = {
+            fr: {
+                appTitle: "Loi de Theis — Hydrogéologie",
+                appSubtitle: "Régime Transitoire • Nappe Captive (DataShow)",
+                modeSim: "Simulation Theis",
+                modeCourse: "Cours Theis",
+                modeExo4: "Exercice 4",
+                fullscreen: "Plein écran",
+                subSim1A: "Simulation interactive",
+                subSim1B: "Laboratoire de superposition",
+                kpiU: "Paramètre sans dimension u = r²S / (4Tt)",
+                kpiW: "Fonction de puits W(u)",
+                kpiS: "Rabattement s",
+                simParamsTitle: "Paramètres & Conversion d'Unités",
+                lblQ: "Débit Q",
+                lblT: "Transmissivité T",
+                lblS: "Emmagasinement S",
+                lblR: "Distance r",
+                lblTime: "Temps t",
+                btnPlay: "▶ Animer le temps t",
+                btnPause: "⏸ Pause",
+                btnReset: "↺ Réinitialiser",
+                aquiferTitle: "Aquifère Captif & Cône de Rabattement",
+                camIso: "3D Isométrique",
+                camSide: "Coupe",
+                camTop: "Dessus",
+                btnHalfCut: "✂️ Coupe 1/2",
+                roofOp: "Toit",
+                legRoof: "Toit imperméable",
+                legAq: "Aquifère captif (T, S)",
+                legBase: "Substratum imperméable",
+                legNS: "Niveau statique (NS)",
+                hint3D: "🖱️ Glisser: Pivoter 360° • Molette: Zoomer",
+                bilogTitle: "Courbe Type Bi-Logarithmique : W(u) = f(1/u)",
+                labTitle: "Laboratoire de Superposition Bi-Logarithmique",
+                labHint: "Utilisez les curseurs ci-dessous OU glissez directement à la souris pour superposer les points orange sur la Courbe Type.",
+                dsStd: "Données Exo 4",
+                dsRand: "Nouvelles données",
+                btnAutoMatch: "✨ Trouver le bon alignement",
+                slShiftX: "↔ Translation Horizontale (Axe t/r²)",
+                slShiftY: "↕ Translation Verticale (Axe s)",
+                pivotHeader: "Comprendre & Calculer au Point Pivot A",
+                pivotExplain: "Le Point Pivot A est un point de référence choisi après superposition des deux courbes. Pour simplifier le calcul, on fixe ses coordonnées sur la Courbe Type à W(u)_A = 1 et 1/u_A = 10, puis on lit directement s_A et (t/r²)_A correspondants sur le calque expérimental.",
+                pStep1: "Étape 1 — Lecture au Point Pivot A",
+                pStep2: "Étape 2 — Transmissivité T",
+                pStep3: "Étape 3 — Emmagasinement S",
+                c1Title: "1. Principe & Formules Fondamentales (Theis, 1935)",
+                c1Desc: "La solution analytique de Theis (1935), établie par analogie avec la conduction de la chaleur, donne le rabattement s d'une nappe captive en régime transitoire lors d'un pompage à débit constant Q :",
+                eqDrawdown: "Équation du rabattement (III.1)",
+                eqU: "Paramètre réduit u (III.2)",
+                vS: "Rabattement mesuré (m)",
+                vQ: "Débit constant de pompage (m³/s)",
+                vT: "Transmissivité de l'aquifère (m²/s)",
+                vScoef: "Coefficient d'emmagasinement (sans unité)",
+                vR: "Distance puits–piézomètre (m)",
+                vTime: "Temps depuis le début du pompage (s)",
+                c2Title: "2. Les 8 Hypothèses d'Application (Conditions de Validité)",
+                h1: "Écoulement en régime transitoire (rabattement variable dans le temps).",
+                h2: "Libération instantanée de l'eau d'emmagasinement avec la baisse de charge.",
+                h3: "Diamètre du puits de pompage très faible (négligeable).",
+                h4: "Aquifère horizontal, homogène, isotrope, infini et d'épaisseur constante.",
+                h5: "Aquifère à nappe captive (toit et mur imperméables).",
+                h6: "Puits de pompage parfait (écoulement radial bidimensionnel).",
+                h7: "Débit pompé Q strictement constant.",
+                h8: "Nappe initialement au repos (surface piézométrique horizontale).",
+                c3Title: "3. Mode Opératoire (Superposition Bi-Logarithmique)",
+                op1: "Construire la courbe type renversée W(u) = f(1/u) sur papier bi-logarithmique.",
+                op2: "Porter les mesures expérimentales s = f(t/r²) sur une seconde feuille bi-logarithmique de même module.",
+                op3: "Superposer les deux courbes en maintenant les axes strictement parallèles jusqu'à la meilleure coïncidence.",
+                op4: "Choisir un Point Pivot A commode : W(u) = 1 et 1/u = 10, puis lire s_A et (t/r²)_A.",
+                exoTitle: "Exercice d'Application (Exo 4 — Méthode de Theis)",
+                exoStatement: "Soit un pompage d'essai, longue durée en régime transitoire à débit constant Q = 540 m³/h. Les mesures de rabattement sont prises dans un piézomètre situé à r = 28,50 m du forage de pompage. Déterminez les paramètres hydrodynamiques T (transmissivité) et S (coefficient d'emmagasinement) suivant la méthode de Theis.",
+                btnShowAll: "Tout afficher",
+                btnHideAll: "↺ Masquer",
+                s1Title: "Étape 1 — Détermination Graphique (Point Pivot A)",
+                s1Desc: "On choisit le point pivot A sur la courbe type tel que W(u) = 1 et 1/u = 10, puis on lit ses coordonnées sur le graphe expérimental :",
+                s2Title: "Étape 2 — Calcul de la Transmissivité T",
+                s3Title: "Étape 3 — Calcul du Coefficient d'Emmagasinement S"
+            },
+            ar: {
+                appTitle: "قانون ثيس — الهيدروجيولوجيا",
+                appSubtitle: "النظام الانتقالي • طبقة مائية محصورة (DataShow)",
+                modeSim: "المحاكاة",
+                modeCourse: "الدرس",
+                modeExo4: "التمرين 4",
+                fullscreen: "ملء الشاشة",
+                subSim1A: "المحاكاة التفاعلية",
+                subSim1B: "مختبر التطابق البياني",
+                kpiU: "المتغير اللابعدي u = r²S / (4Tt)",
+                kpiW: "دالة البئر W(u)",
+                kpiS: "الهبوط s",
+                simParamsTitle: "المعاملات وتحويل الوحدات",
+                lblQ: "دفق الضخ Q",
+                lblT: "الناقلية T",
+                lblS: "التخزين S",
+                lblR: "المسافة r",
+                lblTime: "الزمن t",
+                btnPlay: "▶ تشغيل الزمن t",
+                btnPause: "⏸ إيقاف مؤقت",
+                btnReset: "↺ إعادة ضبط",
+                aquiferTitle: "الطبقة المحصورة ومخروط الهبوط",
+                camIso: "منظور 3D",
+                camSide: "الجانب",
+                camTop: "من الأعلى",
+                btnHalfCut: "✂️ مقطع نصفي",
+                roofOp: "السقف",
+                legRoof: "سقف كتيم (Toit)",
+                legAq: "طبقة محصورة (T, S)",
+                legBase: "أرضية كتيمة",
+                legNS: "المستوى الساكن (NS)",
+                hint3D: "🖱️ اسحب: تدوير 360° • عجلة الماوس: تقريب/تبعيد",
+                bilogTitle: "المنحنى القياسي ثنائي اللوغاريتم: W(u) = f(1/u)",
+                labTitle: "مختبر التطابق البياني ثنائي اللوغاريتم",
+                labHint: "استعمل شرائط التحريك بالأسفل أو اسحب بالماوس مباشرة لمطابقة النقاط البرتقالية مع المنحنى القياسي.",
+                dsStd: "بيانات التمرين 4",
+                dsRand: "بيانات جديدة",
+                btnAutoMatch: "✨ تطابق تلقائي",
+                slShiftX: "↔ الإزاحة الأفقية (محور t/r²)",
+                slShiftY: "↕ الإزاحة العمودية (محور s)",
+                pivotHeader: "فهم وحساب نقطة الارتكاز A",
+                pivotExplain: "نقطة الارتكاز A هي نقطة مرجعية نختارها بعد تطابق المنحنيين. لتسهيل الحساب نثبّت إحداثياتها على المنحنى القياسي عند W(u)_A = 1 و 1/u_A = 10، ثم نقرأ مباشرة قيمتي s_A و (t/r²)_A المقابلتين لها على منحنى التجربة.",
+                pStep1: "الخطوة 1 — القراءة عند نقطة الارتكاز A",
+                pStep2: "الخطوة 2 — حساب الناقلية الهيدروليكية T",
+                pStep3: "الخطوة 3 — حساب معامل التخزين S",
+                c1Title: "1. المبدأ والقوانين الأساسية (ثيس، 1935)",
+                c1Desc: "يُعطي الحل التحليلي لثيس (1935)، المستمد بالقياس مع انتقال الحرارة، قيمة الهبوط s في طبقة مائية محصورة في النظام الانتقالي عند الضخ بدفق ثابت Q:",
+                eqDrawdown: "معادلة الهبوط (III.1)",
+                eqU: "المتغير اللابعدي u (III.2)",
+                vS: "الهبوط المقاس في البيزومتر (m)",
+                vQ: "دفق الضخ الثابت (m³/s)",
+                vT: "الناقلية الهيدروليكية للخزان (m²/s)",
+                vScoef: "معامل التخزين (بدون وحدة)",
+                vR: "المسافة بين البئر والبيزومتر (m)",
+                vTime: "الزمن منذ بداية الضخ (s)",
+                c2Title: "2. الفرضيات الثمانية لتطبيق قانون ثيس (شروط الصلاحية)",
+                h1: "الجريان في نظام انتقالي (الهبوط يتغير باستمرار مع الزمن).",
+                h2: "تحرر المياه من المخزون يكون لحظياً مع انخفاض الشحنة الهيدروليكية.",
+                h3: "قطر بئر الضخ صغير جداً (مهمل).",
+                h4: "خزان أفقي، متجانس، متناحي، لا نهائي وذو سمك ثابت.",
+                h5: "طبقة مائية محصورة (سقف وأرضية كتيمتان).",
+                h6: "بئر ضخ مثالية تخترق كامل سمك الطبقة (جريان شعاعي ثنائي الأبعاد).",
+                h7: "دفق الضخ Q ثابت تماماً طوال التجربة.",
+                h8: "الطبقة المائية في حالة سكون هيدروليكي أولي (سطح بيزومتري أفقي).",
+                c3Title: "3. طريقة العمل (التطابق ثنائي اللوغاريتم)",
+                op1: "رسم المنحنى القياسي المعكوس W(u) = f(1/u) على ورق ثنائي اللوغاريتم.",
+                op2: "رسم القياسات التجريبية s = f(t/r²) على ورقة ثنائية اللوغاريتم بنفس المقياس.",
+                op3: "مطابقة المنحنيين مع الحفاظ على توازي المحاور تماماً للحصول على أفضل تطابق.",
+                op4: "اختيار نقطة ارتكاز A مريحة: W(u) = 1 و 1/u = 10، ثم قراءة s_A و (t/r²)_A.",
+                exoTitle: "التمرين التطبيقي (Exo 4 — طريقة ثيس)",
+                exoStatement: "لدينا ضخ تجريبي طويل المدة في النظام الانتقالي بدفق ثابت Q = 540 m³/h. تم أخذ قياسات الهبوط في بيزومتر يبعد بمسافة r = 28,50 m عن بئر الضخ. احسب المعاملات الهيدروديناميكية T (الناقلية) و S (معامل التخزين) وفق طريقة ثيس.",
+                btnShowAll: "إظهار الحل كاملاً",
+                btnHideAll: "↺ إخفاء",
+                s1Title: "الخطوة 1 — التحديد البياني (نقطة الارتكاز A)",
+                s1Desc: "نختار نقطة الارتكاز A على المنحنى القياسي بحيث W(u) = 1 و 1/u = 10، ثم نقرأ إحداثياتها على الرسم التجريبي:",
+                s2Title: "الخطوة 2 — حساب الناقلية الهيدروليكية T",
+                s3Title: "الخطوة 3 — حساب معامل التخزين S"
+            }
+        };
+
+        let activeMode = 'modeSim';
+        let activeSimSub = 'sim1A';
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (dict[currentLang][k]) el.textContent = dict[currentLang][k];
+            });
+            updateExoButtonLabel();
+            redrawVisible();
+        }
+
+        document.getElementById('btnLang').addEventListener('click', () => {
+            currentLang = currentLang === 'fr' ? 'ar' : 'fr';
+            applyLanguage();
+        });
+
+        document.getElementById('btnTheme').addEventListener('click', () => {
+            const dark = document.documentElement.classList.toggle('dark');
+            document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+            redrawVisible();
+        });
+
+        document.getElementById('btnFullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+        });
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeMode = btn.getAttribute('data-mode');
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.mode-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(activeMode).classList.remove('hidden');
+                setTimeout(redrawVisible, 30);
+            });
+        });
+
+        document.querySelectorAll('.sim-subtab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeSimSub = btn.getAttribute('data-subtab');
+                document.querySelectorAll('.sim-subtab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.sim-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(activeSimSub).classList.remove('hidden');
+                setTimeout(redrawVisible, 30);
+            });
+        });
+
+        function redrawVisible() {
+            if (activeMode === 'modeSim') {
+                if (activeSimSub === 'sim1A') {
+                    updateSim1A();
+                    if (viewMode === '3D') resizeThree();
+                }
+                if (activeSimSub === 'sim1B') drawLab();
+            } else if (activeMode === 'modeExo4') {
+                drawExo4Diagram();
+            }
+        }
+
+        /* ==============================================================
+           3. UNIT CONVERSION SYSTEM (MODE 1A)
+           ============================================================== */
+        const unitToSI = {
+            Q: { m3s: 1, m3h: 1 / 3600, m3j: 1 / 86400, Ls: 1e-3, Lmin: 1e-3 / 60 },
+            T: { m2s: 1, m2h: 1 / 3600, m2j: 1 / 86400 },
+            r: { m: 1, cm: 0.01, km: 1000 },
+            t: { s: 1, min: 60, h: 3600, j: 86400 }
+        };
+
+        let lastParams = { Q: 0.15, T: 0.08, S: 2.84e-4, r: 28.5, t: 1800, u: 0, Wu: 0, s: 0 };
+
+        function getSimSIParams() {
+            const qVal = Math.max(1e-9, parseFloat(document.getElementById('inQ').value) || 0.001);
+            const tVal = Math.max(1e-9, parseFloat(document.getElementById('inT').value) || 1e-4);
+            const rVal = Math.max(1e-3, parseFloat(document.getElementById('inR').value) || 1);
+            const timeVal = Math.max(1e-3, parseFloat(document.getElementById('inTime').value) || 1);
+
+            const Q = qVal * unitToSI.Q[document.getElementById('unitQ').value];
+            const T = tVal * unitToSI.T[document.getElementById('unitT').value];
+            const S = Math.pow(10, parseFloat(document.getElementById('slS').value));
+            const r = rVal * unitToSI.r[document.getElementById('unitR').value];
+            const t = timeVal * unitToSI.t[document.getElementById('unitTime').value];
+            return { Q, T, S, r, t };
+        }
+
+        function updateSim1A() {
+            const p = getSimSIParams();
+            const u = (p.r * p.r * p.S) / (4 * p.T * p.t);
+            const Wu = wellFunctionW(u);
+            const s = (p.Q / (4 * Math.PI * p.T)) * Wu;
+            lastParams = { ...p, u, Wu, s };
+
+            document.getElementById('siQ').textContent = p.Q.toFixed(4);
+            document.getElementById('siT').textContent = formatSci(p.T, 2);
+            document.getElementById('dispS').textContent = formatSci(p.S, 2);
+            document.getElementById('siR').textContent = p.r.toFixed(2);
+            document.getElementById('siTime').textContent = p.t >= 10000 ? formatSci(p.t, 2) : Math.round(p.t);
+
+            document.getElementById('valU').textContent = formatSci(u, 2);
+            document.getElementById('valW').textContent = Wu.toFixed(3);
+            const sUnit = document.getElementById('unitSDisp').value;
+            document.getElementById('valS').textContent = sUnit === 'cm' ? `${(s * 100).toFixed(1)} cm` : `${s.toFixed(3)} m`;
+            document.getElementById('livePointTag').textContent = `1/u = ${formatSci(1 / u, 2)} | W(u) = ${Wu.toFixed(2)} | s = ${s.toFixed(3)} m`;
+
+            if (viewMode === '2D') drawAquifer2D();
+            else updateThreeCone();
+            drawStateCurve();
+        }
+
+        document.getElementById('slQ').addEventListener('input', e => { document.getElementById('inQ').value = e.target.value; updateSim1A(); });
+        document.getElementById('inQ').addEventListener('input', updateSim1A);
+        document.getElementById('unitQ').addEventListener('change', updateSim1A);
+
+        document.getElementById('slT').addEventListener('input', e => {
+            const siT = Math.pow(10, parseFloat(e.target.value));
+            const uT = document.getElementById('unitT').value;
+            document.getElementById('inT').value = +(siT / unitToSI.T[uT]).toPrecision(3);
+            updateSim1A();
+        });
+        document.getElementById('inT').addEventListener('input', updateSim1A);
+        document.getElementById('unitT').addEventListener('change', updateSim1A);
+        document.getElementById('slS').addEventListener('input', updateSim1A);
+
+        document.getElementById('slR').addEventListener('input', e => {
+            const siR = parseFloat(e.target.value);
+            const uR = document.getElementById('unitR').value;
+            document.getElementById('inR').value = +(siR / unitToSI.r[uR]).toPrecision(4);
+            updateSim1A();
+        });
+        document.getElementById('inR').addEventListener('input', updateSim1A);
+        document.getElementById('unitR').addEventListener('change', updateSim1A);
+
+        document.getElementById('slTime').addEventListener('input', e => { document.getElementById('inTime').value = e.target.value; updateSim1A(); });
+        document.getElementById('inTime').addEventListener('input', updateSim1A);
+        document.getElementById('unitTime').addEventListener('change', updateSim1A);
+        document.getElementById('unitSDisp').addEventListener('change', updateSim1A);
+
+        let simPlaying = false, simRaf = null;
+        document.getElementById('btnPlay').addEventListener('click', () => {
+            simPlaying = !simPlaying;
+            document.getElementById('btnPlay').textContent = simPlaying ? dict[currentLang].btnPause : dict[currentLang].btnPlay;
+            if (simPlaying) {
+                const step = () => {
+                    if (!simPlaying) return;
+                    const sl = document.getElementById('slTime');
+                    let v = parseFloat(sl.value);
+                    v += v < 30 ? 1 : (v < 200 ? 3 : 10);
+                    if (v > 1440) v = 1;
+                    sl.value = v;
+                    document.getElementById('inTime').value = v;
+                    updateSim1A();
+                    simRaf = requestAnimationFrame(step);
+                };
+                simRaf = requestAnimationFrame(step);
+            } else {
+                cancelAnimationFrame(simRaf);
+            }
+        });
+
+        document.getElementById('btnResetSim').addEventListener('click', () => {
+            simPlaying = false; cancelAnimationFrame(simRaf);
+            document.getElementById('btnPlay').textContent = dict[currentLang].btnPlay;
+            document.getElementById('unitQ').value = 'm3h'; document.getElementById('inQ').value = 540; document.getElementById('slQ').value = 540;
+            document.getElementById('unitT').value = 'm2s'; document.getElementById('inT').value = 0.08; document.getElementById('slT').value = -1.097;
+            document.getElementById('slS').value = -3.547;
+            document.getElementById('unitR').value = 'm'; document.getElementById('inR').value = 28.5; document.getElementById('slR').value = 28.5;
+            document.getElementById('unitTime').value = 'min'; document.getElementById('inTime').value = 30; document.getElementById('slTime').value = 30;
+            updateSim1A();
+        });
+
+        /* ==============================================================
+           4. 2D CROSS-SECTION (ZERO OVERLAP, ZERO LEFT CLIPPING)
+           ============================================================== */
+        let viewMode = '2D';
+        let aqZoom = 1.0;
+
+        document.getElementById('btnView2D').addEventListener('click', () => {
+            viewMode = '2D';
+            document.getElementById('btnView2D').classList.add('active');
+            document.getElementById('btnView3D').classList.remove('active');
+            document.getElementById('wrap2D').classList.remove('hidden');
+            document.getElementById('wrap3D').classList.add('hidden');
+            document.getElementById('controls2D').classList.remove('hidden');
+            document.getElementById('controls3D').classList.add('hidden');
+            drawAquifer2D();
+        });
+
+        document.getElementById('btnView3D').addEventListener('click', () => {
+            viewMode = '3D';
+            document.getElementById('btnView3D').classList.add('active');
+            document.getElementById('btnView2D').classList.remove('active');
+            document.getElementById('wrap2D').classList.add('hidden');
+            document.getElementById('wrap3D').classList.remove('hidden');
+            document.getElementById('controls2D').classList.add('hidden');
+            document.getElementById('controls3D').classList.remove('hidden');
+            initThreeIfNeeded();
+            resizeThree();
+            updateThreeCone();
+        });
+
+        function setAqZoom(z) {
+            aqZoom = Math.min(2.5, Math.max(0.8, z));
+            document.getElementById('lblAqZoom').textContent = `${Math.round(aqZoom * 100)}%`;
+            drawAquifer2D();
+        }
+        document.getElementById('btnAqZoomIn').addEventListener('click', () => setAqZoom(aqZoom + 0.25));
+        document.getElementById('btnAqZoomOut').addEventListener('click', () => setAqZoom(aqZoom - 0.25));
+        document.getElementById('btnAqZoomReset').addEventListener('click', () => setAqZoom(1.0));
+
+        function drawAquifer2D() {
+            const wrap = document.getElementById('wrap2D');
+            const canvas = document.getElementById('canvasAquifer2D');
+            if (!wrap || wrap.clientWidth === 0) return;
+
+            const baseW = Math.max(760, wrap.clientWidth - 4);
+            const baseH = Math.max(320, wrap.clientHeight - 4);
+            const w = Math.round(baseW * aqZoom);
+            const h = Math.round(baseH * aqZoom);
+            const ctx = setupSizedCanvas(canvas, w, h);
+            const dark = isDark();
+            const p = lastParams;
+
+            ctx.clearRect(0, 0, w, h);
+            const skyH = h * 0.27;
+            const confBotY = h * 0.44;
+            const aqBotY = h * 0.85;
+            const wellX = w * 0.50; // Centered horizontally
+            const maxVisualR = Math.max(120, p.r * 2.2);
+            const pxPerM = (w * 0.42) / maxVisualR;
+
+            // Sky
+            ctx.fillStyle = dark ? '#0f172a' : '#f8fafc';
+            ctx.fillRect(0, 0, w, skyH);
+            // Confining Top
+            ctx.fillStyle = dark ? '#334155' : '#cbd5e1';
+            ctx.fillRect(0, skyH, w, confBotY - skyH);
+            // Saturated Confined Aquifer
+            const grad = ctx.createLinearGradient(0, confBotY, 0, aqBotY);
+            grad.addColorStop(0, dark ? '#164e63' : '#cffafe');
+            grad.addColorStop(1, dark ? '#083344' : '#a5f3fc');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, confBotY, w, aqBotY - confBotY);
+            // Impermeable Bedrock
+            ctx.fillStyle = dark ? '#1e293b' : '#94a3b8';
+            ctx.fillRect(0, aqBotY, w, h - aqBotY);
+
+            ctx.strokeStyle = dark ? '#475569' : '#64748b';
+            ctx.lineWidth = 1.5;
+            [skyH, confBotY, aqBotY].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
+
+            // Static Water Level (NS)
+            const nsY = h * 0.34;
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.setLineDash([7, 5]);
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, nsY); ctx.lineTo(w, nsY); ctx.stroke();
+            ctx.restore();
+
+            // Symmetric Cone of Depression
+            const maxSVisual = Math.max(2.0, p.s * 2.3);
+            const pxPerMS = (aqBotY - nsY - 18) / maxSVisual;
+            ctx.beginPath();
+            for (let x = 10; x <= w - 10; x += 3) {
+                const rDist = Math.max(0.8, Math.abs(x - wellX) / pxPerM);
+                const uLoc = (rDist * rDist * p.S) / (4 * p.T * p.t);
+                const sLoc = (p.Q / (4 * Math.PI * p.T)) * wellFunctionW(uLoc);
+                const yPos = Math.min(aqBotY - 6, nsY + sLoc * pxPerMS);
+                if (x === 10) ctx.moveTo(x, yPos); else ctx.lineTo(x, yPos);
+            }
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+
+            // Centered Pumping Well
+            const wellTopY = skyH - 18;
+            ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+            ctx.strokeStyle = dark ? '#e2e8f0' : '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.fillRect(wellX - 8, wellTopY, 16, aqBotY - wellTopY);
+            ctx.strokeRect(wellX - 8, wellTopY, 16, aqBotY - wellTopY);
+            ctx.strokeStyle = '#22d3ee';
+            for (let y = confBotY + 6; y < aqBotY - 4; y += 7) {
+                ctx.beginPath(); ctx.moveTo(wellX - 8, y); ctx.lineTo(wellX + 8, y); ctx.stroke();
+            }
+
+            // Pumping Well Pill Badge at higher Y = 22 with vertical leader line
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(wellX, 34); ctx.lineTo(wellX, wellTopY); ctx.stroke();
+            drawPill(ctx, 'Forage de pompage (Q)', wellX, 22, {
+                align: 'center',
+                bg: 'rgba(15, 23, 42, 0.94)',
+                border: '#22d3ee',
+                color: '#f8fafc'
+            });
+
+            // Observation Piezometer on the right of the well
+            const piezoX = Math.min(w - 175, Math.max(wellX + 24, wellX + p.r * pxPerM));
+            const piezoTopY = skyH - 14;
+            const piezoWaterY = Math.min(aqBotY - 6, nsY + p.s * pxPerMS);
+            ctx.fillStyle = dark ? '#1e293b' : '#ffffff';
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.fillRect(piezoX - 4, piezoTopY, 8, aqBotY - piezoTopY);
+            ctx.strokeRect(piezoX - 4, piezoTopY, 8, aqBotY - piezoTopY);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(piezoX - 3, piezoWaterY, 6, aqBotY - piezoWaterY);
+
+            // Piezometer Pill Badge to the RIGHT of the piezometer at Y = 54 (ZERO collision with well label!)
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(piezoX + 4, 54); ctx.lineTo(piezoX + 12, 54); ctx.stroke();
+            drawPill(ctx, `Piézomètre (r = ${p.r.toFixed(1)} m)`, piezoX + 12, 54, {
+                align: 'left',
+                bg: 'rgba(6, 78, 59, 0.94)',
+                border: '#34d399',
+                color: '#ecfdf5'
+            });
+
+            // Drawdown s indicator
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(piezoX + 12, nsY); ctx.lineTo(piezoX + 12, piezoWaterY); ctx.stroke();
+            drawPill(ctx, `s = ${p.s.toFixed(2)} m`, piezoX + 18, Math.max(nsY + 14, (nsY + piezoWaterY) / 2), {
+                align: 'left',
+                bg: 'rgba(127, 29, 29, 0.92)',
+                border: '#f87171',
+                color: '#fef2f2',
+                font: 'bold 12px "JetBrains Mono", monospace'
+            });
+
+            // Left-side Geological Labels at x = 18 inside clean dark translucent pill badges (ZERO clipping!)
+            drawPill(ctx, 'Niveau statique (NS)', 18, nsY - 14, {
+                align: 'left', bg: 'rgba(15, 23, 42, 0.88)', border: '#38bdf8', color: '#7dd3fc', font: 'bold 11px Inter, sans-serif'
+            });
+            drawPill(ctx, 'Toit imperméable', 18, confBotY - 14, {
+                align: 'left', bg: 'rgba(15, 23, 42, 0.88)', border: '#94a3b8', color: '#e2e8f0', font: 'bold 11px Inter, sans-serif'
+            });
+            drawPill(ctx, 'Aquifère captif (T, S)', 18, aqBotY - 18, {
+                align: 'left', bg: 'rgba(8, 51, 68, 0.92)', border: '#22d3ee', color: '#a5f3fc', font: 'bold 11px Inter, sans-serif'
+            });
+            drawPill(ctx, 'Substratum imperméable', 18, aqBotY + 22, {
+                align: 'left', bg: 'rgba(15, 23, 42, 0.92)', border: '#64748b', color: '#cbd5e1', font: 'bold 11px Inter, sans-serif'
+            });
+        }
+
+        /* ==============================================================
+           4B. REAL INTERACTIVE THREE.JS 3D HYDROGEOLOGICAL MODEL
+           ============================================================== */
+        let threeInited = false;
+        let scene3D, camera3D, renderer3D;
+        let coneGeo, coneMesh, contourGroup, roofFullMesh, roofHalfMesh, aqFullMesh, aqHalfMesh;
+        let piezoGroup, piezoDrawdownMesh, wellWaterMesh, flowPoints, flowData = [];
+        let camTheta = 0.72, camPhi = 0.92, camDist = 26;
+        let halfCutMode = false;
+        let isDragging3D = false, prev3DX = 0, prev3DY = 0;
+
+        const GRID_N = 44;
+        const BLOCK_W = 18;
+        const NS_Y = 2.6;       // Static water level Y
+        const AQ_TOP = 1.6;     // Confined aquifer top Y
+        const AQ_BOT = -2.2;    // Confined aquifer bottom Y
+        const BASE_BOT = -3.8;  // Impermeable substratum bottom Y
+        const ROOF_TOP = 3.2;   // Confining roof top Y
+
+        function initThreeIfNeeded() {
+            if (threeInited || typeof THREE === 'undefined') return;
+            threeInited = true;
+
+            const mount = document.getElementById('threeMount');
+            const w = mount.clientWidth || 700, h = mount.clientHeight || 400;
+
+            scene3D = new THREE.Scene();
+            scene3D.background = new THREE.Color(0x020617);
+            scene3D.fog = new THREE.FogExp2(0x020617, 0.015);
+
+            camera3D = new THREE.PerspectiveCamera(42, w / h, 0.1, 120);
+            updateCamera3DPos();
+
+            renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer3D.setSize(w, h);
+            renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            mount.innerHTML = '';
+            mount.appendChild(renderer3D.domElement);
+
+            // Lights
+            scene3D.add(new THREE.AmbientLight(0xffffff, 0.65));
+            const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.95);
+            dirLight.position.set(14, 22, 16);
+            scene3D.add(dirLight);
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+            rimLight.position.set(-14, 8, -12);
+            scene3D.add(rimLight);
+
+            // 1. Impermeable Substratum Base (Solid Dark Slate)
+            const baseGeo = new THREE.BoxGeometry(BLOCK_W, AQ_BOT - BASE_BOT, BLOCK_W);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9, metalness: 0.1 });
+            const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+            baseMesh.position.y = (AQ_BOT + BASE_BOT) / 2;
+            scene3D.add(baseMesh);
+
+            // 2. Confined Aquifer (Full & Half-Cutaway)
+            const aqMat = new THREE.MeshPhysicalMaterial({
+                color: 0x0e7490, emissive: 0x083344, transparent: true, opacity: 0.28, roughness: 0.3, depthWrite: false
+            });
+            aqFullMesh = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_W, AQ_TOP - AQ_BOT, BLOCK_W), aqMat);
+            aqFullMesh.position.y = (AQ_TOP + AQ_BOT) / 2;
+            scene3D.add(aqFullMesh);
+
+            aqHalfMesh = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_W, AQ_TOP - AQ_BOT, BLOCK_W / 2), aqMat);
+            aqHalfMesh.position.set(0, (AQ_TOP + AQ_BOT) / 2, -BLOCK_W / 4);
+            aqHalfMesh.visible = false;
+            scene3D.add(aqHalfMesh);
+
+            // 3. Confining Roof (Full & Half-Cutaway) with adjustable opacity
+            const roofMat = new THREE.MeshStandardMaterial({
+                color: 0x64748b, transparent: true, opacity: 0.35, roughness: 0.85, depthWrite: false
+            });
+            roofFullMesh = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_W, ROOF_TOP - AQ_TOP, BLOCK_W), roofMat);
+            roofFullMesh.position.y = (ROOF_TOP + AQ_TOP) / 2;
+            scene3D.add(roofFullMesh);
+
+            roofHalfMesh = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_W, ROOF_TOP - AQ_TOP, BLOCK_W / 2), roofMat);
+            roofHalfMesh.position.set(0, (ROOF_TOP + AQ_TOP) / 2, -BLOCK_W / 4);
+            roofHalfMesh.visible = false;
+            scene3D.add(roofHalfMesh);
+
+            // Outer Wireframe Box for crisp geological block edges
+            const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(BLOCK_W, ROOF_TOP - BASE_BOT, BLOCK_W));
+            const wireBox = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 }));
+            wireBox.position.y = (ROOF_TOP + BASE_BOT) / 2;
+            scene3D.add(wireBox);
+
+            // 4. Reference Static Water Level Plane (NS at s = 0)
+            const nsPlaneGeo = new THREE.PlaneGeometry(BLOCK_W, BLOCK_W, 12, 12);
+            nsPlaneGeo.rotateX(-Math.PI / 2);
+            const nsWire = new THREE.Mesh(nsPlaneGeo, new THREE.MeshBasicMaterial({
+                color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.22
+            }));
+            nsWire.position.y = NS_Y;
+            scene3D.add(nsWire);
+
+            // 5. Dynamic 3D Cone of Depression Surface Mesh (Color-mapped by exact Theis s)
+            coneGeo = new THREE.PlaneGeometry(BLOCK_W, BLOCK_W, GRID_N, GRID_N);
+            coneGeo.rotateX(-Math.PI / 2);
+            const vertCount = coneGeo.attributes.position.count;
+            coneGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+            const coneMat = new THREE.MeshStandardMaterial({
+                vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.88, roughness: 0.25, metalness: 0.1
+            });
+            coneMesh = new THREE.Mesh(coneGeo, coneMat);
+            scene3D.add(coneMesh);
+
+            // Contour lines (Isopièzes) group
+            contourGroup = new THREE.Group();
+            scene3D.add(contourGroup);
+
+            // 6. Central Pumping Well (Casing + Slotted Screen + Pump Head + Rising Water)
+            const wellGroup = new THREE.Group();
+            const casing = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.32, 0.32, ROOF_TOP - AQ_TOP + 1.2, 16),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 })
+            );
+            casing.position.y = (ROOF_TOP + AQ_TOP) / 2 + 0.6;
+            wellGroup.add(casing);
+
+            const screen = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.30, 0.30, AQ_TOP - AQ_BOT, 16, 8, true),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true })
+            );
+            screen.position.y = (AQ_TOP + AQ_BOT) / 2;
+            wellGroup.add(screen);
+
+            const pumpHead = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.55, 0.45, 0.6, 16),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.5, roughness: 0.3 })
+            );
+            pumpHead.position.y = ROOF_TOP + 1.35;
+            wellGroup.add(pumpHead);
+
+            wellWaterMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.16, 0.16, 1.4, 12),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+            );
+            wellWaterMesh.position.set(0.55, ROOF_TOP + 1.35, 0);
+            wellWaterMesh.rotation.z = Math.PI / 2;
+            wellGroup.add(wellWaterMesh);
+            scene3D.add(wellGroup);
+
+            // 7. Dynamic 3D Piezometer + Glowing Red Drawdown Cylinder
+            piezoGroup = new THREE.Group();
+            const piezoPipe = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.14, ROOF_TOP - AQ_BOT + 0.8, 12),
+                new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.4, roughness: 0.4 })
+            );
+            piezoPipe.position.y = (ROOF_TOP + AQ_BOT) / 2 + 0.4;
+            piezoGroup.add(piezoPipe);
+
+            piezoDrawdownMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.24, 0.24, 1, 12),
+                new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85 })
+            );
+            piezoGroup.add(piezoDrawdownMesh);
+            scene3D.add(piezoGroup);
+
+            // 8. Animated Radial Groundwater Flow Particles (180 particles)
+            const pCount = 180;
+            const pPos = new Float32Array(pCount * 3);
+            flowData = [];
+            for (let i = 0; i < pCount; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const rad = 0.7 + Math.random() * (BLOCK_W * 0.48);
+                const py = AQ_BOT + 0.3 + Math.random() * (AQ_TOP - AQ_BOT - 0.6);
+                flowData.push({ ang, rad, py });
+                pPos[i * 3] = Math.cos(ang) * rad;
+                pPos[i * 3 + 1] = py;
+                pPos[i * 3 + 2] = Math.sin(ang) * rad;
+            }
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            const pMat = new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.22, transparent: true, opacity: 0.9 });
+            flowPoints = new THREE.Points(pGeo, pMat);
+            scene3D.add(flowPoints);
+
+            // Mouse Orbit & Wheel Zoom
+            const dom = renderer3D.domElement;
+            dom.addEventListener('mousedown', e => { isDragging3D = true; prev3DX = e.clientX; prev3DY = e.clientY; });
+            window.addEventListener('mousemove', e => {
+                if (!isDragging3D) return;
+                camTheta -= (e.clientX - prev3DX) * 0.009;
+                camPhi = Math.max(0.12, Math.min(1.48, camPhi - (e.clientY - prev3DY) * 0.009));
+                prev3DX = e.clientX; prev3DY = e.clientY;
+                updateCamera3DPos();
+            });
+            window.addEventListener('mouseup', () => isDragging3D = false);
+            dom.addEventListener('wheel', e => {
+                e.preventDefault();
+                camDist = Math.max(11, Math.min(44, camDist + e.deltaY * 0.015));
+                updateCamera3DPos();
+            }, { passive: false });
+
+            // Continuous Render Loop
+            const animate3D = () => {
+                requestAnimationFrame(animate3D);
+                if (viewMode !== '3D' || activeMode !== 'modeSim' || activeSimSub !== 'sim1A') return;
+
+                // Animate groundwater particles radially inward toward the well
+                const speed = Math.min(0.14, 0.02 + lastParams.Q * 0.35);
+                const posArr = flowPoints.geometry.attributes.position.array;
+                for (let i = 0; i < flowData.length; i++) {
+                    const d = flowData[i];
+                    d.rad -= speed * (3.5 / Math.max(1.2, d.rad));
+                    if (d.rad < 0.45) d.rad = BLOCK_W * 0.48;
+                    posArr[i * 3] = Math.cos(d.ang) * d.rad;
+                    posArr[i * 3 + 1] = d.py;
+                    posArr[i * 3 + 2] = Math.sin(d.ang) * d.rad;
+                }
+                flowPoints.geometry.attributes.position.needsUpdate = true;
+
+                // Update floating 3D HTML labels
+                update3DProjectedLabels();
+                renderer3D.render(scene3D, camera3D);
+            };
+            animate3D();
+        }
+
+        function updateCamera3DPos() {
+            if (!camera3D) return;
+            camera3D.position.set(
+                camDist * Math.sin(camPhi) * Math.sin(camTheta),
+                camDist * Math.cos(camPhi),
+                camDist * Math.sin(camPhi) * Math.cos(camTheta)
+            );
+            camera3D.lookAt(0, 0.2, 0);
+        }
+
+        function resizeThree() {
+            if (!threeInited) return;
+            const mount = document.getElementById('threeMount');
+            const w = mount.clientWidth, h = mount.clientHeight;
+            if (w === 0 || h === 0) return;
+            camera3D.aspect = w / h;
+            camera3D.updateProjectionMatrix();
+            renderer3D.setSize(w, h);
+        }
+
+        function updateThreeCone() {
+            if (!threeInited) return;
+            const p = lastParams;
+            const pos = coneGeo.attributes.position;
+            const col = coneGeo.attributes.color;
+
+            // Compute well-edge max drawdown for visual scaling
+            const uMin = (1.5 * 1.5 * p.S) / (4 * p.T * p.t);
+            const sMax = Math.max(0.5, (p.Q / (4 * Math.PI * p.T)) * wellFunctionW(uMin));
+            const maxDepth3D = 4.2; // Max visual vertical drop in 3D units
+            const worldRScale = Math.max(85, p.r * 2.2) / (BLOCK_W / 2); // meters per 3D unit
+
+            document.getElementById('legSmax').textContent = `${sMax.toFixed(1)} m`;
+            document.getElementById('legSmid').textContent = `${(sMax / 2).toFixed(1)} m`;
+
+            for (let i = 0; i < pos.count; i++) {
+                const vx = pos.getX(i);
+                const vz = pos.getZ(i);
+                const rMeters = Math.max(1.5, Math.hypot(vx, vz) * worldRScale);
+                const uLoc = (rMeters * rMeters * p.S) / (4 * p.T * p.t);
+                const sLoc = (p.Q / (4 * Math.PI * p.T)) * wellFunctionW(uLoc);
+                const ratio = Math.min(1, sLoc / sMax);
+
+                // In Half-Cut mode, flatten or clip front half slightly? Better: show full cone clearly!
+                const vy = NS_Y - ratio * maxDepth3D;
+                pos.setY(i, vy);
+
+                // Smooth hydrogeological color map: Deep Blue -> Cyan -> Yellow -> Red
+                let rC, gC, bC;
+                if (ratio < 0.35) {
+                    const k = ratio / 0.35;
+                    rC = 0.02 + k * 0.11; gC = 0.52 + k * 0.31; bC = 0.78 + k * 0.15;
+                } else if (ratio < 0.7) {
+                    const k = (ratio - 0.35) / 0.35;
+                    rC = 0.13 + k * 0.83; gC = 0.83 - k * 0.21; bC = 0.93 - k * 0.88;
+                } else {
+                    const k = (ratio - 0.7) / 0.3;
+                    rC = 0.96 - k * 0.02; gC = 0.62 - k * 0.35; bC = 0.05 + k * 0.22;
+                }
+                col.setXYZ(i, rC, gC, bC);
+            }
+            pos.needsUpdate = true;
+            col.needsUpdate = true;
+            coneGeo.computeVertexNormals();
+
+            // Rebuild crisp circular contour lines (Isopièzes) on the 3D cone
+            while (contourGroup.children.length) contourGroup.remove(contourGroup.children[0]);
+            const rings = [1.5, 3.0, 4.8, 6.8, 8.5];
+            rings.forEach(rad3D => {
+                const rM = Math.max(1.5, rad3D * worldRScale);
+                const uLoc = (rM * rM * p.S) / (4 * p.T * p.t);
+                const sLoc = (p.Q / (4 * Math.PI * p.T)) * wellFunctionW(uLoc);
+                const vy = NS_Y - Math.min(1, sLoc / sMax) * maxDepth3D + 0.04;
+                const pts = [];
+                for (let a = 0; a <= 64; a++) {
+                    const ang = (a / 64) * Math.PI * 2;
+                    pts.push(new THREE.Vector3(Math.cos(ang) * rad3D, vy, Math.sin(ang) * rad3D));
+                }
+                const line = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints(pts),
+                    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })
+                );
+                contourGroup.add(line);
+            });
+
+            // Position 3D Piezometer dynamically at radius r
+            const piezo3DX = Math.min(BLOCK_W / 2 - 0.9, Math.max(1.2, p.r / worldRScale));
+            piezoGroup.position.set(piezo3DX, 0, 0);
+            const piezoDrop = Math.max(0.08, Math.min(maxDepth3D, (p.s / sMax) * maxDepth3D));
+            piezoDrawdownMesh.scale.set(1, piezoDrop, 1);
+            piezoDrawdownMesh.position.y = NS_Y - piezoDrop / 2;
+        }
+
+        function update3DProjectedLabels() {
+            const mount = document.getElementById('threeMount');
+            const w = mount.clientWidth, h = mount.clientHeight;
+            if (!w || !h) return;
+
+            // Project Well Top
+            const vWell = new THREE.Vector3(0, ROOF_TOP + 1.9, 0).project(camera3D);
+            const lblWell = document.getElementById('label3DWell');
+            lblWell.style.left = `${(vWell.x * 0.5 + 0.5) * w}px`;
+            lblWell.style.top = `${(-vWell.y * 0.5 + 0.5) * h}px`;
+
+            // Project Piezometer Top
+            const vPiezo = new THREE.Vector3(piezoGroup.position.x, ROOF_TOP + 1.1, 0).project(camera3D);
+            const lblPiezo = document.getElementById('label3DPiezo');
+            lblPiezo.style.left = `${(vPiezo.x * 0.5 + 0.5) * w}px`;
+            lblPiezo.style.top = `${(-vPiezo.y * 0.5 + 0.5) * h}px`;
+            lblPiezo.textContent = `r = ${lastParams.r.toFixed(1)} m | s = ${lastParams.s.toFixed(2)} m`;
+        }
+
+        // 3D Camera Presets & Cutaway Controls
+        function setCamActive(id) {
+            ['btnCamIso', 'btnCamSide', 'btnCamTop'].forEach(b => document.getElementById(b).classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        document.getElementById('btnCamIso').addEventListener('click', () => { camTheta = 0.72; camPhi = 0.92; camDist = 26; updateCamera3DPos(); setCamActive('btnCamIso'); });
+        document.getElementById('btnCamSide').addEventListener('click', () => { camTheta = 0.0; camPhi = 1.42; camDist = 25; updateCamera3DPos(); setCamActive('btnCamSide'); });
+        document.getElementById('btnCamTop').addEventListener('click', () => { camTheta = 0.0; camPhi = 0.14; camDist = 27; updateCamera3DPos(); setCamActive('btnCamTop'); });
+        document.getElementById('btnHalfCut').addEventListener('click', () => {
+            halfCutMode = !halfCutMode;
+            if (threeInited) {
+                roofFullMesh.visible = !halfCutMode;
+                roofHalfMesh.visible = halfCutMode;
+                aqFullMesh.visible = !halfCutMode;
+                aqHalfMesh.visible = halfCutMode;
+            }
+            document.getElementById('btnHalfCut').classList.toggle('bg-amber-500', halfCutMode);
+            document.getElementById('btnHalfCut').classList.toggle('text-slate-950', halfCutMode);
+        });
+        document.getElementById('slRoofOp').addEventListener('input', e => {
+            const op = parseFloat(e.target.value);
+            if (threeInited) {
+                roofFullMesh.material.opacity = op;
+                roofHalfMesh.material.opacity = op;
+            }
+        });
+
+        /* ==============================================================
+           5. MAIN THEIS BI-LOG CURVE (STRICT LTR + POWER10 + WIDE MARGINS)
+           ============================================================== */
+        let curveZoom = 1.0;
+        function setCurveZoom(z) {
+            curveZoom = Math.min(3.0, Math.max(1.0, z));
+            document.getElementById('lblCurveZoom').textContent = `${Math.round(curveZoom * 100)}%`;
+            drawStateCurve();
+        }
+        document.getElementById('btnCurveZoomIn').addEventListener('click', () => setCurveZoom(curveZoom + 0.5));
+        document.getElementById('btnCurveZoomOut').addEventListener('click', () => setCurveZoom(curveZoom - 0.5));
+        document.getElementById('btnCurveZoomReset').addEventListener('click', () => setCurveZoom(1.0));
+
+        function drawStateCurve() {
+            const wrap = document.getElementById('wrapCurve');
+            const canvas = document.getElementById('canvasStateCurve');
+            if (!wrap || wrap.clientWidth === 0) return;
+
+            const baseW = Math.max(660, wrap.clientWidth - 4);
+            const baseH = Math.max(290, wrap.clientHeight - 4);
+            const w = Math.round(baseW * curveZoom);
+            const h = Math.round(baseH * curveZoom);
+            const ctx = setupSizedCanvas(canvas, w, h);
+            const dark = isDark();
+            const { u, Wu, s } = lastParams;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            // Generous margins so Y-axis powers of 10 are NEVER clipped
+            const pad = { l: 82, r: 35, t: 35, b: 55 };
+            const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+            const xMin = -1, xMax = 5, yMin = -2, yMax = 1.5;
+            const mapX = lx => pad.l + ((lx - xMin) / (xMax - xMin)) * pw;
+            const mapY = ly => pad.t + ph - ((ly - yMin) / (yMax - yMin)) * ph;
+
+            // Log-Log Grid & Textbook Powers of 10
+            const tickColor = dark ? '#cbd5e1' : '#334155';
+            for (let dec = xMin; dec <= xMax; dec++) {
+                for (let sub = 1; sub <= 9; sub++) {
+                    const lx = dec + Math.log10(sub);
+                    if (lx > xMax) break;
+                    ctx.strokeStyle = sub === 1 ? (dark ? '#334155' : '#94a3b8') : (dark ? '#1e293b' : '#f1f5f9');
+                    ctx.lineWidth = sub === 1 ? 1.2 : 0.8;
+                    ctx.beginPath(); ctx.moveTo(mapX(lx), pad.t); ctx.lineTo(mapX(lx), pad.t + ph); ctx.stroke();
+                }
+                drawPower10(ctx, dec, mapX(dec), pad.t + ph + 20, 'center', tickColor);
+            }
+            for (let dec = -2; dec <= 1; dec++) {
+                for (let sub = 1; sub <= 9; sub++) {
+                    const ly = dec + Math.log10(sub);
+                    if (ly > yMax) break;
+                    ctx.strokeStyle = sub === 1 ? (dark ? '#334155' : '#94a3b8') : (dark ? '#1e293b' : '#f1f5f9');
+                    ctx.lineWidth = sub === 1 ? 1.2 : 0.8;
+                    ctx.beginPath(); ctx.moveTo(pad.l, mapY(ly)); ctx.lineTo(pad.l + pw, mapY(ly)); ctx.stroke();
+                }
+                drawPower10(ctx, dec, pad.l - 14, mapY(dec), 'right', tickColor);
+            }
+
+            // Axis Titles
+            ctx.fillStyle = dark ? '#94a3b8' : '#475569';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('1/u  (échelle logarithmique)', pad.l + pw / 2, h - 10);
+            ctx.save();
+            ctx.translate(22, pad.t + ph / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('W(u)', 0, 0);
+            ctx.restore();
+
+            // Type Curve W(u) vs 1/u
+            ctx.beginPath();
+            let started = false;
+            for (let lx = xMin; lx <= xMax; lx += 0.03) {
+                const wVal = wellFunctionW(1 / Math.pow(10, lx));
+                if (wVal > 0) {
+                    const ly = Math.log10(wVal);
+                    if (ly >= yMin && ly <= yMax) {
+                        if (!started) { ctx.moveTo(mapX(lx), mapY(ly)); started = true; }
+                        else ctx.lineTo(mapX(lx), mapY(ly));
+                    }
+                }
+            }
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+
+            // Live Operating Point
+            const lxPt = Math.log10(1 / u);
+            const lyPt = Wu > 0 ? Math.log10(Wu) : -10;
+            if (lxPt >= xMin && lxPt <= xMax && lyPt >= yMin && lyPt <= yMax) {
+                const px = mapX(lxPt), py = mapY(lyPt);
+                ctx.save();
+                ctx.strokeStyle = '#10b981';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.moveTo(px, pad.t + ph); ctx.lineTo(px, py); ctx.lineTo(pad.l, py); ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+                ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+                drawPill(ctx, `s = ${s.toFixed(3)} m`, Math.min(w - 115, px + 14), Math.max(pad.t + 16, py - 14), {
+                    align: 'left', bg: 'rgba(6, 78, 59, 0.92)', border: '#34d399', color: '#ecfdf5', font: 'bold 12px "JetBrains Mono", monospace'
+                });
+            }
+        }
+
+        /* ==============================================================
+           6. MODE 1B: SUPERPOSITION LAB (ZERO LABEL OVERLAPS + POWER10)
+           ============================================================== */
+        let labQ = 0.15, labTrueT = 0.079, labTrueS = 2.84e-4;
+        let labTrueShiftX = 3.82, labTrueShiftY = 0.82;
+        let labShiftX = 3.2, labShiftY = 1.15;
+        let labZoom = 1.0;
+        let labPoints = [];
+
+        function setLabZoom(z) {
+            labZoom = Math.min(2.5, Math.max(1.0, z));
+            document.getElementById('lblLabZoom').textContent = `${Math.round(labZoom * 100)}%`;
+            drawLab();
+        }
+        document.getElementById('btnLabZoomIn').addEventListener('click', () => setLabZoom(labZoom + 0.25));
+        document.getElementById('btnLabZoomOut').addEventListener('click', () => setLabZoom(labZoom - 0.25));
+        document.getElementById('btnLabZoomReset').addEventListener('click', () => setLabZoom(1.0));
+
+        function buildLabDataset(type) {
+            if (type === 'standard') {
+                labQ = 0.15; labTrueT = 0.079; labTrueS = 2.84e-4;
+            } else {
+                labQ = +(0.05 + Math.random() * 0.2).toFixed(3);
+                labTrueT = Math.pow(10, -2.2 + Math.random() * 1.1);
+                labTrueS = Math.pow(10, -4.1 + Math.random() * 1.0);
+            }
+            const sA_true = labQ / (4 * Math.PI * labTrueT);
+            const tr2_min_true = (10 * labTrueS / (4 * labTrueT)) / 60;
+            labTrueShiftX = 1 - Math.log10(tr2_min_true);
+            labTrueShiftY = 0 - Math.log10(sA_true);
+
+            labPoints = [];
+            for (let i = 0; i < 16; i++) {
+                const invU = Math.pow(10, -0.3 + i * 0.23);
+                const tr2_s = (labTrueS / (4 * labTrueT)) * invU;
+                const sVal = sA_true * wellFunctionW(1 / invU) * (1 + Math.sin(i * 3.1) * 0.015);
+                labPoints.push({ tr2_min: tr2_s / 60, s: sVal });
+            }
+            labShiftX = labTrueShiftX - 0.55;
+            labShiftY = labTrueShiftY + 0.35;
+            syncLabSliders();
+            document.getElementById('labQdisp').textContent = labQ.toFixed(3);
+            drawLab();
+        }
+
+        function syncLabSliders() {
+            const sx = document.getElementById('slLabX'), sy = document.getElementById('slLabY');
+            sx.min = (labTrueShiftX - 1.5).toFixed(2); sx.max = (labTrueShiftX + 1.5).toFixed(2); sx.value = labShiftX.toFixed(2);
+            sy.min = (labTrueShiftY - 1.2).toFixed(2); sy.max = (labTrueShiftY + 1.2).toFixed(2); sy.value = labShiftY.toFixed(2);
+            document.getElementById('dispShiftX').textContent = labShiftX.toFixed(2);
+            document.getElementById('dispShiftY').textContent = labShiftY.toFixed(2);
+        }
+
+        document.getElementById('slLabX').addEventListener('input', e => {
+            labShiftX = parseFloat(e.target.value);
+            document.getElementById('dispShiftX').textContent = labShiftX.toFixed(2);
+            drawLab();
+        });
+        document.getElementById('slLabY').addEventListener('input', e => {
+            labShiftY = parseFloat(e.target.value);
+            document.getElementById('dispShiftY').textContent = labShiftY.toFixed(2);
+            drawLab();
+        });
+
+        function drawLab() {
+            const wrap = document.getElementById('wrapLab');
+            const canvas = document.getElementById('canvasLab');
+            if (!wrap || wrap.clientWidth === 0) return;
+
+            const baseW = Math.max(580, wrap.clientWidth - 4);
+            const baseH = Math.max(410, wrap.clientHeight - 4);
+            const w = Math.round(baseW * labZoom);
+            const h = Math.round(baseH * labZoom);
+            const ctx = setupSizedCanvas(canvas, w, h);
+            const dark = isDark();
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            // Generous plot margins
+            const pad = { l: 82, r: 35, t: 35, b: 55 };
+            const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+            const xMin = -1, xMax = 4, yMin = -2, yMax = 1;
+            const mapX = lx => pad.l + ((lx - xMin) / (xMax - xMin)) * pw;
+            const mapY = ly => pad.t + ph - ((ly - yMin) / (yMax - yMin)) * ph;
+
+            // Log-Log Grid & Powers of 10
+            const tickColor = dark ? '#cbd5e1' : '#334155';
+            for (let dec = xMin; dec <= xMax; dec++) {
+                for (let sub = 1; sub <= 9; sub++) {
+                    const lx = dec + Math.log10(sub);
+                    if (lx > xMax) break;
+                    ctx.strokeStyle = sub === 1 ? (dark ? '#334155' : '#94a3b8') : (dark ? '#1e293b' : '#f1f5f9');
+                    ctx.lineWidth = sub === 1 ? 1.2 : 0.8;
+                    ctx.beginPath(); ctx.moveTo(mapX(lx), pad.t); ctx.lineTo(mapX(lx), pad.t + ph); ctx.stroke();
+                }
+                drawPower10(ctx, dec, mapX(dec), pad.t + ph + 20, 'center', tickColor);
+            }
+            for (let dec = yMin; dec <= yMax; dec++) {
+                for (let sub = 1; sub <= 9; sub++) {
+                    const ly = dec + Math.log10(sub);
+                    if (ly > yMax) break;
+                    ctx.strokeStyle = sub === 1 ? (dark ? '#334155' : '#94a3b8') : (dark ? '#1e293b' : '#f1f5f9');
+                    ctx.lineWidth = sub === 1 ? 1.2 : 0.8;
+                    ctx.beginPath(); ctx.moveTo(pad.l, mapY(ly)); ctx.lineTo(pad.l + pw, mapY(ly)); ctx.stroke();
+                }
+                drawPower10(ctx, dec, pad.l - 14, mapY(dec), 'right', tickColor);
+            }
+
+            // Axis Titles
+            ctx.fillStyle = dark ? '#94a3b8' : '#475569';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('1/u  (Courbe Type)   &   t/r²  (Expérimental)', pad.l + pw / 2, h - 10);
+            ctx.save();
+            ctx.translate(22, pad.t + ph / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('W(u)  &  s (m)', 0, 0);
+            ctx.restore();
+
+            // Fixed Type Curve
+            ctx.beginPath();
+            let started = false;
+            for (let lx = xMin; lx <= xMax; lx += 0.04) {
+                const wVal = wellFunctionW(1 / Math.pow(10, lx));
+                if (wVal > 0) {
+                    const ly = Math.log10(wVal);
+                    if (ly >= yMin && ly <= yMax) {
+                        if (!started) { ctx.moveTo(mapX(lx), mapY(ly)); started = true; }
+                        else ctx.lineTo(mapX(lx), mapY(ly));
+                    }
+                }
+            }
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+
+            // Draggable Experimental Points (drawn before Pivot badges so badges stay 100% readable)
+            labPoints.forEach(pt => {
+                const lx = Math.log10(pt.tr2_min) + labShiftX;
+                const ly = Math.log10(pt.s) + labShiftY;
+                if (lx >= xMin && lx <= xMax && ly >= yMin && ly <= yMax) {
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath(); ctx.arc(mapX(lx), mapY(ly), 5.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+                }
+            });
+
+            // Live Readouts at Pivot A (1/u = 10 -> lx=1, W(u)=1 -> ly=0)
+            const sA = Math.pow(10, 0 - labShiftY);
+            const tr2_min = Math.pow(10, 1 - labShiftX);
+            const tr2_s = tr2_min * 60;
+            const T_est = (labQ / (4 * Math.PI * sA)) * 1.0;
+            const S_est = (4 * T_est * tr2_s) / 10.0;
+
+            const px = mapX(1), py = mapY(0);
+            ctx.save();
+            ctx.strokeStyle = '#818cf8';
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(px, pad.t + ph); ctx.lineTo(px, py); ctx.lineTo(pad.l, py); ctx.stroke();
+            ctx.restore();
+
+            // Pivot A dot
+            ctx.fillStyle = '#6366f1';
+            ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+            // 1. Point Pivot A badge cleanly offset to bottom-right with a short dashed leader line (NEVER touches curve/dots)
+            const badgeX = px + 34, badgeY = py + 42;
+            ctx.save();
+            ctx.strokeStyle = '#22d3ee';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(px + 5, py + 5); ctx.lineTo(badgeX, badgeY - 10); ctx.stroke();
+            ctx.restore();
+            drawPill(ctx, 'Point Pivot A (1/u=10, W=1)', badgeX, badgeY, {
+                align: 'left', bg: 'rgba(15, 23, 42, 0.94)', border: '#22d3ee', color: '#f8fafc'
+            });
+
+            // 2. s_A badge safely inside graph to the right of Y-axis line (NEVER overlaps Y-axis numbers)
+            drawPill(ctx, `s_A = ${sA.toFixed(3)} m`, pad.l + 12, py - 16, {
+                align: 'left', bg: 'rgba(6, 78, 59, 0.92)', border: '#34d399', color: '#ecfdf5', font: 'bold 11.5px "JetBrains Mono", monospace'
+            });
+
+            // 3. (t/r²)_A badge cleanly above X-axis line (NEVER overlaps X-axis numbers)
+            drawPill(ctx, `(t/r²)_A = ${formatSci(tr2_min, 2)} min/m²`, px + 10, pad.t + ph - 22, {
+                align: 'left', bg: 'rgba(8, 51, 68, 0.94)', border: '#22d3ee', color: '#a5f3fc', font: 'bold 11.5px "JetBrains Mono", monospace'
+            });
+
+            // Update Pedagogical Pivot Panel
+            document.getElementById('labSA').textContent = sA.toFixed(3);
+            document.getElementById('labTR2min').textContent = formatSci(tr2_min, 2);
+            document.getElementById('labTR2s').textContent = formatSci(tr2_s, 2);
+            document.getElementById('labT').textContent = formatSci(T_est, 2);
+            document.getElementById('labTday').textContent = (T_est * 86400).toFixed(1);
+            document.getElementById('labS').textContent = formatSci(S_est, 2);
+            document.getElementById('labAN_T').textContent = `A.N. : T = [ ${labQ.toFixed(3)} / (4π × ${sA.toFixed(3)}) ] × 1`;
+            document.getElementById('labAN_S').textContent = `A.N. : S = 4 × (${formatSci(T_est, 2)}) × (${formatSci(tr2_s, 2)}) / 10`;
+
+            const err = Math.hypot(labShiftX - labTrueShiftX, labShiftY - labTrueShiftY);
+            const badge = document.getElementById('labMatchBadge');
+            if (err < 0.06) {
+                badge.textContent = currentLang === 'ar' ? '✅ تطابق ممتاز!' : '✅ Superposé !';
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+            } else {
+                badge.textContent = currentLang === 'ar' ? '⚠️ حرّك المنحنى' : '⚠️ À aligner';
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+            }
+        }
+
+        // Mouse Dragging on Lab Canvas (synced with sliders)
+        let draggingLab = false, dStartX = 0, dStartY = 0, dInitX = 0, dInitY = 0;
+        const canvasLab = document.getElementById('canvasLab');
+        function labStart(cx, cy) { draggingLab = true; dStartX = cx; dStartY = cy; dInitX = labShiftX; dInitY = labShiftY; }
+        function labMove(cx, cy) {
+            if (!draggingLab) return;
+            const rect = canvasLab.getBoundingClientRect();
+            labShiftX = dInitX + ((cx - dStartX) / Math.max(200, rect.width - 117)) * 5;
+            labShiftY = dInitY - ((cy - dStartY) / Math.max(180, rect.height - 90)) * 3;
+            document.getElementById('slLabX').value = labShiftX.toFixed(2);
+            document.getElementById('slLabY').value = labShiftY.toFixed(2);
+            document.getElementById('dispShiftX').textContent = labShiftX.toFixed(2);
+            document.getElementById('dispShiftY').textContent = labShiftY.toFixed(2);
+            drawLab();
+        }
+        canvasLab.addEventListener('mousedown', e => labStart(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => labMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => draggingLab = false);
+        canvasLab.addEventListener('touchstart', e => { if (e.touches[0]) labStart(e.touches[0].clientX, e.touches[0].clientY); });
+        window.addEventListener('touchmove', e => { if (draggingLab && e.touches[0]) labMove(e.touches[0].clientX, e.touches[0].clientY); });
+        window.addEventListener('touchend', () => draggingLab = false);
+
+        document.getElementById('btnAutoMatch').addEventListener('click', () => {
+            labShiftX = labTrueShiftX; labShiftY = labTrueShiftY;
+            syncLabSliders();
+            drawLab();
+        });
+        document.getElementById('selDataset').addEventListener('change', e => buildLabDataset(e.target.value));
+
+        /* ==============================================================
+           7. TAB 3: EXO 4 PROGRESSIVE REVEAL & DIAGRAM
+           ============================================================== */
+        let exoStep = 0;
+        function updateExoButtonLabel() {
+            const btn = document.getElementById('btnNextStep');
+            if (exoStep >= 3) {
+                btn.textContent = currentLang === 'ar' ? '✅ تم عرض جميع الخطوات (3/3)' : '✅ Toutes les étapes affichées (3/3)';
+            } else {
+                btn.textContent = currentLang === 'ar'
+                    ? `▶ إظهار الخطوة التالية (${exoStep + 1}/3)`
+                    : `▶ Afficher l'étape suivante (${exoStep + 1}/3)`;
+            }
+        }
+        function setExoStep(n) {
+            exoStep = n;
+            [1, 2, 3].forEach(i => document.getElementById(`exoStep${i}`).classList.toggle('hidden', i > exoStep));
+            updateExoButtonLabel();
+            if (exoStep >= 1) setTimeout(drawExo4Diagram, 30);
+        }
+        document.getElementById('btnNextStep').addEventListener('click', () => { if (exoStep < 3) setExoStep(exoStep + 1); });
+        document.getElementById('btnShowAll').addEventListener('click', () => setExoStep(3));
+        document.getElementById('btnHideAll').addEventListener('click', () => setExoStep(0));
+
+        function drawExo4Diagram() {
+            const canvas = document.getElementById('canvasExo4');
+            if (!canvas || canvas.parentElement.offsetWidth === 0) return;
+            const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+            const ctx = setupSizedCanvas(canvas, w, h);
+            const dark = isDark();
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = dark ? '#0f172a' : '#f8fafc';
+            ctx.fillRect(0, 0, w, h);
+
+            const pad = { l: 74, r: 28, t: 28, b: 48 };
+            const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+            const mapX = lx => pad.l + ((lx - (-1)) / 5) * pw;
+            const mapY = ly => pad.t + ph - ((ly - (-2)) / 3) * ph;
+
+            ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+            ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+            const tickColor = dark ? '#cbd5e1' : '#334155';
+            for (let dec = -1; dec <= 4; dec++) drawPower10(ctx, dec, mapX(dec), pad.t + ph + 18, 'center', tickColor);
+            for (let dec = -2; dec <= 1; dec++) drawPower10(ctx, dec, pad.l - 12, mapY(dec), 'right', tickColor);
+
+            ctx.beginPath();
+            let started = false;
+            for (let lx = -1; lx <= 4; lx += 0.05) {
+                const wv = wellFunctionW(1 / Math.pow(10, lx));
+                if (wv > 0) {
+                    const ly = Math.log10(wv);
+                    if (ly >= -2 && ly <= 1) {
+                        if (!started) { ctx.moveTo(mapX(lx), mapY(ly)); started = true; }
+                        else ctx.lineTo(mapX(lx), mapY(ly));
+                    }
+                }
+            }
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            const px = mapX(1), py = mapY(0);
+            ctx.save();
+            ctx.strokeStyle = '#818cf8';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(px, pad.t + ph); ctx.lineTo(px, py); ctx.lineTo(pad.l, py); ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#6366f1';
+            ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+            drawPill(ctx, 'A (1/u=10, W=1)', px + 14, py + 24, { align: 'left', bg: 'rgba(15,23,42,0.92)', border: '#22d3ee', color: '#f8fafc', font: 'bold 11px "JetBrains Mono", monospace' });
+            drawPill(ctx, 's_A = 0.15 m', pad.l + 10, py - 14, { align: 'left', bg: 'rgba(6,78,59,0.92)', border: '#34d399', color: '#ecfdf5', font: 'bold 11px "JetBrains Mono", monospace' });
+            drawPill(ctx, '(t/r²)_A = 1.5×10⁻³', px + 8, pad.t + ph - 18, { align: 'left', bg: 'rgba(8,51,68,0.92)', border: '#22d3ee', color: '#a5f3fc', font: 'bold 11px "JetBrains Mono", monospace' });
+        }
+
+        /* ==============================================================
+           8. INITIALIZATION
+           ============================================================== */
+        window.addEventListener('resize', redrawVisible);
+        window.addEventListener('load', () => {
+            buildLabDataset('standard');
+            updateSim1A();
+            updateExoButtonLabel();
+        });
+    </script>
+</body>
+</html>
